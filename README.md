@@ -1,38 +1,36 @@
 # Stardew Valley Expanded Bundle Checklist
 
-Track all 30 Community Center bundles across six rooms in Stardew Valley Expanded, plus the optional Abandoned JojaMart Missing Bundle. Check off donations as you play, see which items are in season, and pick up where you left off.
+[Open the checklist](https://yen-zo.github.io/SVExpandedChecklist/) · [Changelog](CHANGELOG.md)
 
-![Desktop checklist showing a completed Spring Foraging bundle and progress in the Crafts Room](docs/checklist.png)
+A fan-made checklist by **Yenzo Studios** for all 30 Community Center bundles in Stardew Valley Expanded. Track donations, find item sources, and filter by season without losing your progress.
 
-## Using the checklist
+![Normal-mode desktop checklist with the updated daylight header and season filters](docs/checklist.png)
 
-- **Change the layout.** Open Settings in the top left and select **Compressed view** for smaller tiles. Gold and silver stars mark required item quality.
-- **Choose difficulty.** Switch Hard mode in Settings; normal and hard donations are tracked separately. Show Abandoned JojaMart adds the Missing Bundle for the selected difficulty without losing progress.
-- **Plan a season.** Select one or more seasons to show matching items and year-round sources. Select the same seasons again to clear the filter.
-- **Find an item.** Hover over an item or use Tab to focus it and see where to find it. Press Escape to dismiss the hint.
-- **Record a donation.** Click or tap an item, or press Space or Enter while it has focus. Repeat to undo. Each check covers the full quantity shown.
-- **Track completion.** Bundle counts reflect the number of donations required, even when you have more choices. Finished rooms fill with their room color and display a checkmark. Collapse a room with the minus button and it will stay collapsed when you return.
+## Features
 
-Progress is saved in the current browser on this device. Clearing site data removes it. The checklist is independent of your game save.
+- **Season filters:** Select one or more of the four seasons to show relevant items and year-round sources.
+- **Donations:** Click or tap an item to mark its full required quantity as donated. Bundle and room counts update automatically.
+- **Item details:** Hover or keyboard-focus an item for its source. Completed items use colors matching their sprites.
+- **Settings:** Switch between list and compressed tile views. Toggle light or dark mode with the button in the top right.
+- **Saved progress:** Donations, theme, layout, and collapsed rooms are remembered in your browser.
 
-## Mobile view
+## Hard mode and JojaMart
 
-<img src="docs/summer.png" width="320" alt="Summer filter on a phone showing available Crafts Room items">
+Open Settings to enable **Hard mode** or **Show Abandoned JojaMart**. Normal and hard mode have separate saved donations, and the optional Missing Bundle appears at the bottom for the chosen difficulty. Gold and silver stars indicate required quality.
+
+<img src="docs/summer.png" width="320" alt="Mobile dark-mode checklist with the hard mode indicator and Summer selected">
 
 ## Run locally
 
-Download and extract the repository, then open `index.html` in a browser. No build step or package installation is required.
+Download the repository and open index.html, or serve the project locally:
 
-For a consistent address across sessions, run the following from the project folder with Python 3 installed.
+    python -m http.server 8000 --bind 127.0.0.1
 
-```sh
-python -m http.server 8000 --bind 127.0.0.1
-```
+Open http://localhost:8000. Progress is saved per browser and site address, independently of your game save. No account or build step is needed.
 
-Open [localhost:8000](http://localhost:8000). The local server and the directly opened file have separate browser storage.
+## Sources and artwork
 
-## Artwork
-
-Light and dark header landscapes: [Pixel Parallax Backgrounds Lite by Willosuna](https://willosuna.itch.io/pixel-parallax-backgrounds-lite), day/night forest, cropped from the published artwork previews. Free for personal and commercial projects; do not redistribute as an asset pack.
-
-Bundle requirements: [normal](https://stardewvalleyexpanded.wiki.gg/wiki/Bundles), [hard](https://stardewvalleyexpanded.wiki.gg/wiki/Hard_Bundles), and [official SVE game data](https://github.com/FlashShifter/StardewValleyExpanded/blob/master/Stardew%20Valley%20Expanded/%5BCP%5D%20Stardew%20Valley%20Expanded/code/Other/Bundles.json). New item icons are from the SVE mod and wiki; item artwork belongs to its respective creators.
+- [Normal bundles](https://stardewvalleyexpanded.wiki.gg/wiki/Bundles) and [hard bundles](https://stardewvalleyexpanded.wiki.gg/wiki/Hard_Bundles) from the Stardew Valley Expanded wiki; checked against the mod's game data.
+- [Pixel Parallax Backgrounds Lite by Willosuna](https://willosuna.itch.io/pixel-parallax-backgrounds-lite) supplies the matching day and night header art.
+- Stardew Valley and SVE item artwork belongs to its respective creators. This project is unofficial.
+- The live site uses GoatCounter for anonymous, cookie-free visit estimates. Donation progress stays in your browser.

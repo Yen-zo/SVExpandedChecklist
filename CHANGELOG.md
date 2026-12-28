@@ -1,0 +1,29 @@
+# Changelog
+
+## 2026-12-28 — Hard mode and JojaMart release
+
+### Added
+- Hard mode for all 30 Community Center bundles, based on the SVE requirements.
+- Independent saved donation progress for normal and hard mode.
+- Optional Abandoned JojaMart Missing Bundle for either difficulty.
+- Hard mode indicator, gold/silver quality badges, and updated documentation.
+
+### Fixed
+- Preserve JojaMart donations when the optional section is hidden.
+- Avoid stale cached JavaScript and CSS after updates.
+
+## 2026-12-28 — Normal mode release
+
+### Added
+- Saved donations, collapsed rooms, compressed item tiles, and theme preferences.
+- Day/night valley artwork, item-matched completion colors, and distinct season filter colors.
+- Non-blocking settings sidebar and studio credit tooltip.
+- Private GoatCounter visitor analytics on the published site.
+
+### Fixed
+- Normal bundle requirements audited against the SVE wiki and game data.
+- Added Poison Mushroom to Exotic Foraging (8 of 9 items).
+- Corrected Crab Pot to require 5 of 10 items.
+- Corrected seasonal availability and source hints for relevant fish and foraging items.
+- Improved mobile and desktop layout, completion counts, and keyboard accessibility.
+- Versioned static resources to prevent stale browser caches.
