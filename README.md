@@ -1,20 +1,30 @@
-# Stardew Valley Expanded Checklist
+# Stardew Valley Expanded Bundle Checklist
 
-A web-based checklist for tracking bundles in the Stardew Valley Expanded (SVE) mod.  
-Users can view and mark off items as you go about completing the community center.
+Track all 30 Community Center bundles across six rooms in Stardew Valley Expanded. Check off donations as you play, see which items are in season, and pick up where you left off.
 
-## Features
+![Desktop checklist showing a completed Spring Foraging bundle and progress in the Crafts Room](docs/checklist.png)
 
-- Images for every item needed
-- Tooltip information about where to find each item.
-- able to mark off items as you go.
-- Minimal, responsive design.
+## Using the checklist
 
+- **Plan a season.** Select one or more seasons to show matching items and year-round sources. Select the same seasons again to clear the filter.
+- **Find an item.** Hover over an item or use Tab to focus it and see where to find it. Press Escape to dismiss the hint.
+- **Record a donation.** Click or tap an item, or press Space or Enter while it has focus. Repeat to undo. Each check covers the full quantity shown.
+- **Track completion.** Bundle counts reflect the number of donations required, even when you have more choices. Collapse a room with the minus button to keep its total in view.
 
-## Shameless money beg
+Progress is saved in the current browser on this device. Clearing site data removes it. The checklist is independent of your game save.
 
-help fuel my gaming addiction by buying me any game off my steam wishlist:
+## Mobile view
 
-https://store.steampowered.com/wishlist/profiles/76561199401656929 
+<img src="docs/summer.png" width="320" alt="Summer filter on a phone showing available Crafts Room items">
 
-you get absaloutely nothing from this but my love. Although if you leave a message with a feature you want added I will most likely do it.
+## Run locally
+
+Download and extract the repository, then open `index.html` in a browser. No build step or package installation is required.
+
+For a consistent address across sessions, run the following from the project folder with Python 3 installed.
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [localhost:8000](http://localhost:8000). The local server and the directly opened file have separate browser storage.

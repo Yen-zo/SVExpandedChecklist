@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#97d5df"/><stop offset=".68" stop-color="#fff0b4"/>
+    </linearGradient>
+    <linearGradient id="mist">
+      <stop stop-color="#fff3d6"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/>
+    </linearGradient>
+    <g id="fir">
+      <path fill="#694734" d="M-1 0h2v-10h-2z"/>
+      <path fill="#215547" d="M-9-4v-3h2v-2h2v-3h-2v-2h2v-3h2v-2h-2v-2h2v-4h2v-5h2v5h2v4h2v2H3v2h2v3h2v2H5v3h2v2h2v3z"/>
+      <path fill="#498159" d="M-9-4v-3h2v-2h2v-3h-2v-2h2v-3h2v-2h-2v-2h2v-4h2v-5h2v8h1v1h-3v3h2v3h-3v2h2v3h1v2h-5v2h-3v2z"/>
+      <path fill="#89b559" d="M-5-19v-2h2v-4h2v-5h1v7h-2v4zM-7-12v-2h2v-3h2v3h-2v2z"/>
+    </g>
+    <path id="cloud" fill="#fff9de" d="M0 0v-2h4v-2h6v-3h3v-2h8v2h3v4h8v1h4v2z"/>
+    <g id="post"><path fill="#713e2c" d="M0 0v-10h4V0z"/><path fill="#e7a45c" d="M0-10h3v8H0z"/></g>
+    <pattern id="grass" width="24" height="9" patternUnits="userSpaceOnUse">
+      <path fill="#608735" d="M2 4h2v2h1V3h1v4H3V6H2zM17 1h3v1h-3z"/>
+      <path fill="#e9dc62" d="M10 4h1v2h1V3h1v4h-3zM21 6h2v1h-2z"/>
+    </pattern>
+    <g id="flower"><path fill="#476e33" d="M0 0h1v5H0V4h-2V3h2z"/><path d="M-1-2h3v1h1v2H2v1h-3V1h-1v-2h1z"/><path fill="#fcc341" d="M0-1h1v2H0z"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h300v80H0z"/>
+  <circle cx="176" cy="23" r="13" fill="#ffef98"/>
+  <use href="#cloud" x="84" y="22"/><use href="#cloud" x="193" y="14"/><use href="#cloud" x="149" y="31"/><use href="#cloud" x="261" y="22"/>
+  <path fill="#568782" d="M129 15h2v1h2v-1h2v1h-2v1h-2v-1h-2zM137 11h2v1h2v-1h2v1h-2v1h-2v-1h-2z"/>
+  <path fill="#7ab3b4" d="M0 55h67v-9h13v-5h12v-4h7v-5h7v-4h9v4h5v4h7v5h11v4h12v-4h7v-3h7v-4h6v-3h9v3h5v3h7v-6h6v-5h6v-4h8v5h5v5h6v4h15v-5h13v-4h12v4h9v4h11v5h18v25H0z"/>
+  <path fill="#fff6cf" d="M99 32h7v-4h9v4h5v4h-7v-2h-5v2h-9zM197 26h6v-4h8v5h5v5h-6v-3h-6v2h-7z"/>
+  <path fill="#4f9182" d="M0 50h74v-4h12v-4h11v-4h6v3h9v4h7v3h14v3h29v-4h12v-3h12v-4h10v-3h11v5h12v4h27v-5h14v-6h40v35H0z"/>
+  <g transform="translate(126 58) scale(.55)">
+    <use href="#fir"/><use href="#fir" x="13" y="4"/><use href="#fir" x="29" y="8"/><use href="#fir" x="108" y="2"/><use href="#fir" x="121" y="-6"/><use href="#fir" x="133"/>
+  </g>
+  <path fill="#9cb947" d="M0 50h103v4h20v3h27v3h22v-3h22v-3h106v26H0z"/>
+  <path fill="#f3cf73" d="M218 60h10v5h-8v3h-8v3h-10v4h-9v5h-30v-4h13v-4h12v-3h12v-3h11v-3h7z"/>
+  <use href="#fir" x="107" y="60"/><use href="#fir" x="265" y="58"/>
+  <!-- Silo and gambrel barn -->
+  <path fill="#553537" d="M237 61V29h2v-4h3v-2h9v2h3v4h2v32z"/>
+  <path fill="#b85740" d="M239 59V34h15v25z"/>
+  <path fill="#ed8754" d="M239 34h8v25h-8z"/>
+  <path fill="#6a8492" d="M239 31v-2h2v-3h3v-1h6v2h2v3h2v1z"/>
+  <path fill="#ffe3a1" d="M239 27h3v-2h6v2h-4v2h-3v2h-2zM239 33h15v2h-15z"/>
+  <path fill="#553537" d="M201 64V49h-4v-5h3v-5h3v-5h4v-3h5v-3h6v-3h7v3h6v3h5v3h4v5h3v5h3v5h-4v15z"/>
+  <path fill="#aa4334" d="M203 62V48h3v-6h3v-5h5v-3h5v-3h5v3h5v3h5v5h3v6h3v14z"/>
+  <path fill="#e5663e" d="M204 62V48h3v-5h3v-5h5v-3h5v-3h3v3h5v3h4v5h3v5h2v14z"/>
+  <path fill="#fff1be" d="M201 46v-2h2v-5h3v-4h3v-2h5v-3h6v-3h3v3h6v3h5v2h3v4h3v5h2v2h-4v-5h-3v-4h-5v-2h-4v-2h-9v2h-4v2h-5v4h-3v5zM217 38h9v7h-9zM203 48h37v2h-2v12h-2V50h-29v12h-2V50h-2zM212 50h19v13h-19z"/>
+  <path fill="#603432" d="M219 39h5v5h-5zM214 51h15v12h-15z"/>
+  <path stroke="#ffe3a1" stroke-width="1.6" d="M214 51l15 12m0-12-15 12"/>
+  <use href="#fir" x="274" y="66"/><use href="#fir" transform="translate(291 70) scale(1.8)"/>
+  <path fill="#81aa3d" d="M0 59h111v3h19v4h17v3h24v4h-8v7H0zM228 68h17v-5h55v17h-86v-6h14z"/>
+  <path fill="url(#grass)" d="M0 59h111v3h19v4h17v3h24v4h-8v7H0zM228 68h17v-5h55v17h-86v-6h14z"/>
+  <path fill="#875031" d="M130 62h64v3h-64zM243 60h57v3h-57z"/>
+  <path fill="#f1b860" d="M130 62h64v1h-64zM243 60h57v1h-57z"/>
+  <use href="#post" x="132" y="69"/><use href="#post" x="151" y="69"/><use href="#post" x="170" y="69"/><use href="#post" x="189" y="69"/>
+  <use href="#post" x="245" y="67"/><use href="#post" x="265" y="67"/><use href="#post" x="285" y="67"/>
+  <g fill="#fff7cf"><use href="#flower" x="122" y="72"/><use href="#flower" x="143" y="69"/><use href="#flower" x="249" y="73"/><use href="#flower" x="291" y="70"/></g>
+  <g fill="#ff8762"><use href="#flower" x="129" y="69"/><use href="#flower" x="236" y="71"/><use href="#flower" x="277" y="74"/></g>
+  <path fill="url(#mist)" d="M0 0h134v80H0z"/>
+</svg>

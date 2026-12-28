@@ -1,8 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
-
-
-
-  const SEASONS = {
+const SEASONS = {
   SPRING: "Spring",
   SUMMER: "Summer",
   FALL: "Fall",
@@ -10,55 +6,81 @@ document.addEventListener("DOMContentLoaded", () => {
   ANY: "Any"
 };
 
-   const tooltip = document.createElement("div");
-tooltip.className = "tooltip"; 
-document.body.appendChild(tooltip);
-/*====================
-  BIG FUNCTION DONT TOUCH
-====================*/
- function setupBundle(bundle) {
-  const mediumBox = document.getElementById(bundle.id);
-  if (!mediumBox) return;
+const storageKey = "sve-checklist.items";
+const progress = document.getElementById("progress");
+let saved = [];
+let canSave = true;
+try {
+  const ids = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  if (Array.isArray(ids)) saved = ids;
+} catch {
+  canSave = false;
+}
 
-  // Set medium box title with 0/x
-  const titleElement = mediumBox.querySelector(".medium-title");
-  titleElement.textContent = `0/${bundle.required} ${bundle.title}`;
+function updateProgress() {
+  document.querySelectorAll(".big-box").forEach(room => {
+    const done = room.querySelectorAll(".medium-box.complete").length;
+    const total = room.querySelectorAll(".medium-box").length;
+    room.querySelector(".box-title span").textContent = ` ${done}/${total}`;
+  });
+  const completed = document.querySelectorAll(".medium-box.complete").length;
+  const total = document.querySelectorAll(".medium-box").length;
+  progress.textContent = `${completed} of ${total} bundles complete` +
+    (canSave ? "" : " · Progress won’t be saved");
+}
 
-  // Create container (only once)
-  const smallContainer = document.createElement("div");
-  smallContainer.className = "small-container";
-  mediumBox.appendChild(smallContainer);
+function setupBundle(bundle) {
+  const card = document.getElementById(bundle.id);
+  const title = card.querySelector(".medium-title");
+  const count = document.createElement("span");
+  title.replaceChildren(bundle.title + " ", count);
+  const items = document.createElement("div");
+  items.className = "small-container";
+  card.append(items);
 
-  // Create all small boxes
-  bundle.items.forEach(item => {
-    const smallBox = document.createElement("div");
-    smallBox.className = "small-box";
-    smallBox.id = item.id;
+  function updateCount() {
+    const checked = items.querySelectorAll(".completed").length;
+    count.textContent = `${Math.min(checked, bundle.required)}/${bundle.required}`;
+    card.classList.toggle("complete", checked >= bundle.required);
+  }
 
-    smallBox.dataset.seasons = JSON.stringify(item.season || []);
-    smallBox.dataset.tooltipText = item.tooltipText || "";
+  for (const item of bundle.items) {
+    const button = document.createElement("button");
+    button.className = "small-box";
+    button.id = item.id;
+    button.dataset.seasons = item.season.join(" ");
+    button.classList.toggle("completed", saved.includes(item.id));
+    button.setAttribute("aria-pressed", saved.includes(item.id));
 
     const img = document.createElement("img");
     img.src = item.image;
-    img.alt = item.name;
+    img.alt = "";
     img.className = "small-box-img";
-
-    const label = document.createElement("div");
+    const label = document.createElement("span");
     label.className = "small-box-label";
+    label.textContent = item.name === "G" ? item.amount.toLocaleString("en-US") + "g"
+      : item.amount > 1 ? `${item.amount} × ${item.name}` : item.name;
+    button.append(img, label);
+    items.append(button);
 
-    label.textContent = item.amount
-      ? `${item.amount} ${item.name}`
-      : item.name;
-
-    smallBox.appendChild(img);
-    smallBox.appendChild(label);
-
-    smallContainer.appendChild(smallBox);
-  });
-
-  return smallContainer;
+    if (item.name !== "G" && item.tooltipText) {
+      button.setAttribute("aria-description", item.tooltipText);
+    }
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", button.classList.toggle("completed"));
+      updateCount();
+      try {
+        const checked = document.querySelectorAll(".small-box.completed");
+        localStorage.setItem(storageKey, JSON.stringify(Array.from(checked, el => el.id)));
+        canSave = true;
+      } catch {
+        canSave = false;
+      }
+      updateProgress();
+    });
+  }
+  updateCount();
 }
-
 
 // --- Start of Crafts Room (BB1) Code ---
   
@@ -516,167 +538,84 @@ const vaultData = [
 
    vaultData[0].bundles.forEach(setupBundle);
   
-// --- End of Vault (BB6) Code ---
 
-// --- Misc Functions ---
-// ===============================
-// BIG BOX CONTROLS
-// ===============================
-document.querySelectorAll(".big-box").forEach(bigBox => {
-  const minimizeButton = document.createElement("button");
-  minimizeButton.className = "minimize-button";
-  minimizeButton.textContent = "–";
 
-  // UI setup (could be CSS, but JS is fine if dynamic)
-  bigBox.style.position = "relative";
-
-  bigBox.appendChild(minimizeButton);
-
-  minimizeButton.addEventListener("click", () => {
-    bigBox.classList.toggle("minimized");
-    minimizeButton.textContent = bigBox.classList.contains("minimized") ? "+" : "–";
+document.querySelectorAll(".big-box").forEach(room => {
+  const toggle = document.createElement("button");
+  toggle.className = "minimize-button";
+  toggle.textContent = "−";
+  toggle.setAttribute("aria-label", room.querySelector(".box-title").textContent);
+  toggle.setAttribute("aria-expanded", "true");
+  room.querySelector(".box-title").append(document.createElement("span"));
+  room.append(toggle);
+  toggle.addEventListener("click", () => {
+    const closed = room.classList.toggle("minimized");
+    toggle.textContent = closed ? "+" : "−";
+    toggle.setAttribute("aria-expanded", !closed);
   });
 });
 
+updateProgress();
 
-// ===============================
-// TOOLTIP SYSTEM
-// ===============================
-document.addEventListener("mouseover", e => {
-  const settingsBtn = e.target.closest("#settingsBtn");
-  const smallBox = e.target.closest(".small-box");
+const tooltip = document.createElement("div");
+tooltip.className = "tooltip";
+tooltip.setAttribute("aria-hidden", "true");
+document.body.append(tooltip);
 
-  // ---- SETTINGS TOOLTIP ----
-  if (settingsBtn) {
-    tooltip.innerHTML = `<div class="tooltip-header">Open Settings</div>`;
-    tooltip.style.display = "block";
-    return;
+function showSources(event) {
+  const item = event.target.closest(".small-box");
+  const sources = item?.getAttribute("aria-description");
+  if (!sources) return;
+  const heading = document.createElement("div");
+  heading.className = "tooltip-header";
+  heading.textContent = item.textContent;
+  const list = document.createElement("ul");
+  list.className = "tooltip-list";
+  for (const source of sources.split(" OR ")) {
+    const li = document.createElement("li");
+    li.textContent = source;
+    list.append(li);
   }
-
-  // ---- SMALL BOX TOOLTIP ----
-  if (!smallBox) return;
-
-  const itemName = smallBox.textContent.replace(/^\d+\s/, "");
-  const tooltipText = smallBox.dataset.tooltipText;
-  const isVaultItem = smallBox.closest("#box6");
-
-  if (isVaultItem) {
-    tooltip.innerHTML = `
-      <div class="tooltip-header">Vault Bundle</div>
-      <div class="tooltip-text">${smallBox.textContent}</div>
-    `;
-  } 
-  else if (tooltipText?.trim()) {
-    const sources = tooltipText
-      .split(/\b(?:OR|,|;)\b/i)
-      .map(s => s.trim())
-      .filter(Boolean);
-
-    tooltip.innerHTML = `
-      <div class="tooltip-header">${itemName}</div>
-      <div class="tooltip-subheader">Sources</div>
-      <hr class="tooltip-divider">
-      <ul class="tooltip-list">
-        ${sources.map(s => `<li>${s}</li>`).join("")}
-      </ul>
-    `;
-  } 
-  else {
-    tooltip.innerHTML = `<div class="tooltip-header">${itemName}</div>`;
-  }
-
+  tooltip.replaceChildren(heading, list);
   tooltip.style.display = "block";
-});
-
-
-// Move tooltip with mouse
-document.addEventListener("mousemove", e => {
-  if (tooltip.style.display === "block") {
-    tooltip.style.left = e.pageX + 15 + "px";
-    tooltip.style.top = e.pageY + 15 + "px";
-  }
-});
-
-
-// Hide tooltip
-document.addEventListener("mouseout", e => {
-  if (e.target.closest(".small-box")) {
-    tooltip.style.display = "none";
-  }
-});
-
-
-// ===============================
-// SMALL BOX COMPLETION
-// ===============================
-document.addEventListener("click", e => {
-  const smallBox = e.target.closest(".small-box");
-  if (!smallBox) return;
-
-  const mediumBox = smallBox.closest(".medium-box");
-
-  console.log("smallBox:", smallBox);
-  console.log("mediumBox:", mediumBox);
-
-  const titleElement = mediumBox.querySelector(".medium-title");
-
-  smallBox.classList.toggle("completed");
-  saveProgress();
-
-  const total = mediumBox.querySelectorAll(".small-box").length;
-  const completed = mediumBox.querySelectorAll(".small-box.completed").length;
-
-  const cleanTitle = titleElement.textContent.replace(/^\d+\/\d+\s*/, "");
-  titleElement.textContent = `${completed}/${total} ${cleanTitle}`;
-});
-
-
-// ===============================
-// SEASON FILTER SYSTEM
-// ===============================
-const selectedSeasons = new Set();
-
-document.querySelectorAll(".season-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const season = btn.dataset.season;
-    const seasonClass = season.toLowerCase();
-
-    if (selectedSeasons.has(season)) {
-      selectedSeasons.delete(season);
-      btn.classList.remove("active", seasonClass);
-    } else {
-      selectedSeasons.add(season);
-      btn.classList.add("active", seasonClass);
-    }
-
-    applySeasonFilter();
-  });
-});
-
-function applySeasonFilter() {
-  document.querySelectorAll(".small-box").forEach(box => {
-    const itemSeasons = JSON.parse(box.dataset.seasons);
-
-    const visible =
-      selectedSeasons.size === 0 ||
-      itemSeasons.includes("Any") ||
-      [...selectedSeasons].some(s => itemSeasons.includes(s));
-
-    box.style.display = visible ? "" : "none";
-  });
-  
+  const rect = item.getBoundingClientRect();
+  const x = Math.min(rect.left, innerWidth - tooltip.offsetWidth - 8);
+  const y = rect.bottom + 6 + tooltip.offsetHeight < innerHeight
+    ? rect.bottom + 6 : rect.top - tooltip.offsetHeight - 6;
+  tooltip.style.left = Math.max(8, x) + "px";
+  tooltip.style.top = Math.max(8, y) + "px";
 }
-   });
 
-/*
-===   THINGS IVE CHANGED   ===
-1. Combined the setup of all the data into one big function thats called multiple times instead of restating it each big box, saving 200 lines of code
+function hideSources() {
+  tooltip.style.display = "none";
+}
 
-2. Combined the 2 mouseover functuon
+document.addEventListener("pointerover", e => {
+  if (e.pointerType === "mouse") showSources(e);
+});
+document.addEventListener("pointerout", hideSources);
+document.addEventListener("focusin", e => {
+  if (e.target.matches(":focus-visible")) showSources(e);
+});
+document.addEventListener("focusout", hideSources);
+document.addEventListener("scroll", hideSources);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") hideSources();
+});
 
-===   NEEDS TO CHANGE  ===
-
-1. instead of saying the season, add icons of the seasons, then in the season filter, add them there too so people know what the season icon means
-
-2. Add the "Nothing can be traditionally gotten in this season(s)" text on the MBs
-*/
+const seasons = document.querySelectorAll(".season-btn");
+seasons.forEach(button => {
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => {
+    button.setAttribute("aria-pressed", button.classList.toggle("active"));
+    const selected = [...seasons].filter(btn => btn.classList.contains("active"));
+    document.querySelectorAll(".small-box").forEach(item => {
+      const available = item.dataset.seasons.split(" ");
+      item.hidden = selected.length > 0 && !available.includes("Any") &&
+        !selected.some(btn => available.includes(btn.dataset.season));
+    });
+    document.querySelectorAll(".medium-box").forEach(card => {
+      card.hidden = !card.querySelector(".small-box:not([hidden])");
+    });
+  });
+});
