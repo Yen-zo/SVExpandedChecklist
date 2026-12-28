@@ -1,3 +1,26 @@
+const preferences = document.getElementById("preferences");
+const compressed = document.getElementById("compressed");
+const layoutKey = "sve-checklist.compressed";
+
+document.getElementById("settings").addEventListener("click", () => {
+  hideSources();
+  preferences.showModal();
+});
+try {
+  compressed.checked = localStorage.getItem(layoutKey) === "true";
+} catch {
+  // The layout can still be changed for this visit.
+}
+document.body.classList.toggle("compressed", compressed.checked);
+compressed.addEventListener("change", () => {
+  document.body.classList.toggle("compressed", compressed.checked);
+  try {
+    localStorage.setItem(layoutKey, compressed.checked);
+  } catch {
+    // Keep the selected layout even if storage is unavailable.
+  }
+});
+
 const SEASONS = {
   SPRING: "Spring",
   SUMMER: "Summer",
@@ -60,6 +83,13 @@ function setupBundle(bundle) {
     label.className = "small-box-label";
     label.textContent = item.name === "G" ? item.amount.toLocaleString("en-US") + "g"
       : item.amount > 1 ? `${item.amount} × ${item.name}` : item.name;
+    if (item.name.startsWith("Gold quality ")) {
+      const quality = document.createElement("span");
+      quality.className = "quality";
+      quality.textContent = "Gold quality ";
+      label.replaceChildren(item.amount + " × ", quality, item.name.slice(quality.textContent.length));
+      button.setAttribute("aria-label", label.textContent);
+    }
     button.append(img, label);
     items.append(button);
 

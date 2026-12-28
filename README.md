@@ -6,6 +6,7 @@ Track all 30 Community Center bundles across six rooms in Stardew Valley Expande
 
 ## Using the checklist
 
+- **Change the layout.** Open Settings in the top right and select **Compressed view** for smaller tiles. A gold star marks gold-quality crops.
 - **Plan a season.** Select one or more seasons to show matching items and year-round sources. Select the same seasons again to clear the filter.
 - **Find an item.** Hover over an item or use Tab to focus it and see where to find it. Press Escape to dismiss the hint.
 - **Record a donation.** Click or tap an item, or press Space or Enter while it has focus. Repeat to undo. Each check covers the full quantity shown.

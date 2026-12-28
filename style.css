@@ -56,7 +56,7 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
   font-weight: 600;
 }
 .season-filter span { margin-right: 8px; }
-.season-btn, .minimize-button, #theme {
+.season-btn, .minimize-button, :is(#theme, #settings) {
   border: 1px solid #bab69d;
   background: #fffcf2;
   border-radius: 6px;
@@ -205,7 +205,7 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
 .box-title span { font: 600 14px system-ui; color: #56684b; }
 
 
-#theme {
+:is(#theme, #settings) {
   position: fixed;
   top: 12px;
   right: 12px;
@@ -222,13 +222,13 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
 .dark body { background: #222427; color: #f3efdf; }
 .dark .journal::before { filter: brightness(.32) saturate(.85) hue-rotate(175deg); }
 .dark .journal, .dark .medium-box, .dark .season-btn:not(.active),
-.dark .minimize-button, .dark #theme {
+.dark .minimize-button, .dark :is(#theme, #settings) {
   border-color: #565b5f;
   box-shadow: 0 2px #191b1d;
 }
 .dark .journal p, .dark .box-title span { color: #d6e5cc; }
 .dark .medium-box, .dark .season-btn:not(.active), .dark .minimize-button,
-.dark #theme { background: #303337; }
+.dark :is(#theme, #settings) { background: #303337; }
 .dark .season-filter, .dark .medium-title, .dark .small-box + .small-box { border-color: #484d50; }
 .dark .medium-box:not(.complete) .medium-title { background: #394340; }
 .dark .small-box:not(.completed)::after { border-color: #aaa995; }
@@ -257,4 +257,73 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
 @keyframes sweep {
   from { mask-position: 0% 0%; }
   to { mask-position: 100% 100%; }
+}
+
+#settings { right: 64px; }
+#preferences {
+  width: min(410px, 92vw);
+  padding: 16px 22px 22px;
+  color: inherit;
+  background: #fffcf4;
+  border: 1px solid #bab69d;
+  border-radius: 14px;
+}
+.dark #preferences { background: #303337; border-color: #626866; }
+#preferences::backdrop { background: rgb(12 20 17 / 55%); }
+#preferences form, #preferences label { display: flex; align-items: center; }
+#preferences form { justify-content: space-between; margin-bottom: 8px; }
+#preferences button { width: 44px; height: 44px; font-size: 28px; }
+#preferences label {
+  margin-top: 18px;
+  border-top: 1px solid #928d7270;
+  padding: 16px 0 6px;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#compressed { width: 20px; height: 20px; margin: 0; accent-color: #396044; }
+#preferences p:last-child { margin-left: 30px; font-size: 14px; }
+@media (max-width: 360px) {
+  .journal p:first-child { max-width: calc(100% - 70px); }
+}
+
+.compressed .small-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 0;
+}
+.compressed .small-box {
+  position: relative;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 9px 3px 5px;
+  box-shadow: 1px 0 #928d7240, 0 1px #928d7240;
+  min-height: 80px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.compressed .small-box + .small-box { border: 0; }
+.compressed .small-box-label { max-width: 100%; }
+.compressed .small-box::after {
+  position: absolute;
+  right: 4px;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  font-size: 12px;
+  line-height: 14px;
+}
+.compressed .quality { font-size: 0; }
+.compressed .quality::before {
+  content: "★";
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 17px;
+  color: #ffc933;
+  -webkit-text-stroke: .7px #975616;
 }
