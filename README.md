@@ -4,7 +4,9 @@
 
 A fan-made checklist by **Yenzo Studios** for all 30 Community Center bundles in Stardew Valley Expanded. Track donations, find item sources, and filter by season without losing your progress.
 
-![Normal-mode desktop checklist with the updated daylight header and season filters](docs/checklist.png)
+![Normal-mode desktop checklist in the updated light theme](docs/checklist.png)
+
+![Desktop checklist in the updated dark theme](docs/checklist-dark.png)
 
 ## Features
 
@@ -31,6 +33,7 @@ Open http://localhost:8000. Progress is saved per browser and site address, inde
 ## Sources and artwork
 
 - [Normal bundles](https://stardewvalleyexpanded.wiki.gg/wiki/Bundles) and [hard bundles](https://stardewvalleyexpanded.wiki.gg/wiki/Hard_Bundles) from the Stardew Valley Expanded wiki; checked against the mod's game data.
-- [Pixel Parallax Backgrounds Lite by Willosuna](https://willosuna.itch.io/pixel-parallax-backgrounds-lite) supplies the matching day and night header art.
+- [SVBold](https://fontstruct.com/fontstructions/show/1543428/svbold) and [SVThin](https://fontstruct.com/fontstructions/show/1543912/svthin) by Omniros (FontStruct), with the supplied SIL Open Font License files in `fonts/`.
+- [Gold icon](https://stardewvalleywiki.com/File:Gold.png) from Stardew Valley; credits to ConcernedApe.
 - Stardew Valley and SVE item artwork belongs to its respective creators. This project is unofficial.
 - The live site uses GoatCounter for anonymous, cookie-free visit estimates. Donation progress stays in your browser.

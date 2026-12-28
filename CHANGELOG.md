@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 - Visual refresh
+
+- Updated the website theme and refined layout, spacing, and controls.
+
 ## 2026-12-28 — Hard mode and JojaMart release
 
 ### Added

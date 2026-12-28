@@ -72,12 +72,15 @@ function updateProgress() {
     const complete = done === total;
     room.classList.toggle("room-complete", complete);
     const count = room.querySelector(".box-title span");
-    count.textContent = `${done}/${total}`;
+    count.innerHTML = `<b class="room-count">${done}<i class="count-slash">/</i>${total}</b>`;
     count.setAttribute("aria-label", complete ? "Room complete" : `${done} of ${total} bundles complete`);
   });
   const counted = [...document.querySelectorAll(".medium-box")].filter(card => !card.closest(".big-box").hidden);
   const completed = counted.filter(card => card.classList.contains("complete")).length;
   const total = counted.length;
+  const meter = document.getElementById("bundle-progress");
+  meter.max = total || 1;
+  meter.value = completed;
   progress.textContent = `${completed} of ${total} bundles complete` +
     (canSave ? "" : " · Progress won’t be saved");
 }
@@ -757,3 +760,22 @@ jojaToggle.addEventListener("change", () => {
   updateProgress();
 });
 renderChecklist();
+
+// Presentation only: fit each bundle to its natural height without reordering it.
+if (typeof ResizeObserver !== "undefined") {
+  const cards = document.querySelectorAll(".medium-box");
+  const fit = card => {
+    const height = card.getBoundingClientRect().height;
+    if (height) card.style.setProperty("--bundle-height", Math.ceil(height) + 12);
+  };
+  const observer = new ResizeObserver(entries => entries.forEach(({ target }) => fit(target)));
+  cards.forEach(card => { fit(card); observer.observe(card); });
+  document.documentElement.classList.add("packed");
+}
+
+function updateJunimoSecret() {
+  document.getElementById("junimo-secret").hidden =
+    innerWidth < 2400 || outerWidth / innerWidth > 0.35;
+}
+window.addEventListener("resize", updateJunimoSecret);
+updateJunimoSecret();
