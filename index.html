@@ -5,25 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bundle Checklist &middot; Stardew Valley Expanded</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    if (location.hostname === "yen-zo.github.io" && location.pathname.startsWith("/SVExpandedChecklist/")) {
+      const analytics = document.createElement("script");
+      analytics.dataset.goatcounter = "https://yenzo-studios.goatcounter.com/count";
+      analytics.async = true;
+      analytics.src = "https://gc.zgo.at/count.js";
+      document.head.append(analytics);
+    }
+  </script>
 </head>
 
 <body>
 
-  <button id="settings" aria-label="Settings" aria-haspopup="dialog" aria-controls="preferences">
+  <div class="studio-tools">
+    <span id="studio-credit" tabindex="0" aria-describedby="studio-tip">By Yenzo Studios</span>
+    <span id="studio-tip" role="tooltip" class="tooltip studio-tooltip">This will become a hyperlink in the future...</span>
+    <button id="settings" aria-label="Settings" aria-expanded="false" aria-controls="preferences">
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
       <path d="M10 2h4l.6 2.5 1.8.8 2.2-1.4 2.5 2.5-1.4 2.2.8 1.8L23 11v3l-2.5.6-.8 1.8 1.4 2.2-2.5 2.5-2.2-1.4-1.8.8L14 23h-4l-.6-2.5-1.8-.8-2.2 1.4-2.5-2.5 1.4-2.2-.8-1.8L1 14v-3l2.5-.6.8-1.8-1.4-2.2 2.5-2.5 2.2 1.4 1.8-.8Z"/>
       <circle cx="12" cy="12.5" r="3.5"/>
     </svg>
-  </button>
-  <dialog id="preferences" aria-labelledby="settings-title">
-    <form method="dialog">
+    </button>
+  </div>
+  <aside id="preferences" aria-labelledby="settings-title" hidden>
+    <div class="settings-heading">
       <h2 id="settings-title">Settings</h2>
-      <button aria-label="Close settings">&times;</button>
-    </form>
+      <button id="close-settings" type="button" aria-label="Close settings">&times;</button>
+    </div>
     <p>Track your Community Center donations in Stardew Valley Expanded. Filter items by season, check off what you’ve donated, and see how many bundles you’ve finished in each room. Your progress stays in this browser.</p>
     <label><input type="checkbox" id="compressed"> Compressed view</label>
     <p>Show items in small tiles. A gold star means gold quality.</p>
-  </dialog>
+  </aside>
   <button id="theme" aria-label="Switch to dark mode">
     <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
       <g class="sun" stroke="#995416" stroke-width="2" stroke-linecap="round">

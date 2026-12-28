@@ -2,9 +2,19 @@ const preferences = document.getElementById("preferences");
 const compressed = document.getElementById("compressed");
 const layoutKey = "sve-checklist.compressed";
 
-document.getElementById("settings").addEventListener("click", () => {
+const settingsButton = document.getElementById("settings");
+function setSettingsOpen(open) {
   hideSources();
-  preferences.showModal();
+  preferences.hidden = !open;
+  settingsButton.setAttribute("aria-expanded", String(open));
+}
+settingsButton.addEventListener("click", () => setSettingsOpen(preferences.hidden));
+document.getElementById("close-settings").addEventListener("click", () => {
+  setSettingsOpen(false);
+  settingsButton.focus();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !preferences.hidden) setSettingsOpen(false);
 });
 try {
   compressed.checked = localStorage.getItem(layoutKey) === "true";
@@ -76,6 +86,7 @@ function setupBundle(bundle) {
     button.className = "small-box";
     button.id = item.id;
     button.dataset.seasons = item.season.join(" ");
+    button.style.setProperty("--item-color", item.color || "#aab0ba");
     button.classList.toggle("completed", saved.includes(item.id));
     button.setAttribute("aria-pressed", saved.includes(item.id));
 
@@ -141,10 +152,10 @@ const craftsRoomData = [
         title: "Spring Foraging",
         required: 4,
         items: [
-          { id: "box1-m1-s1", name: "Wild Horseradish", season: [SEASONS.SPRING], amount: 1, image: "Spring_Foraging/Wild_Horseradish.png", tooltipText: "Foraging in Spring OR Spring Seeds (25%)", completed: false},
-          { id: "box1-m1-s2", name: "Daffodil", season: [SEASONS.SPRING], amount: 1, image: "Spring_Foraging/Daffodil.png", tooltipText: "Foraging in Spring OR Spring Seeds (25%) OR Pierre's shop during Flower Dance", completed: false},
-          { id: "box1-m1-s3", name: "Leek", season: [SEASONS.SPRING], amount: 1, image: "Spring_Foraging/Leek.png", tooltipText: "Foraging in Spring OR Spring Seeds (25%)", completed: false},
-          { id: "box1-m1-s4", name: "Dandelion", season: [SEASONS.SPRING], amount: 1, image: "Spring_Foraging/Dandelion.png", tooltipText: "Foraging in Spring OR Spring Seeds (25%) OR Pierre's shop during Flower Dance", completed: false},
+          { id: "box1-m1-s1", name: "Wild Horseradish", season: [SEASONS.SPRING], amount: 1, image: "Spring_Foraging/Wild_Horseradish.png", color: "#ede0bd", tooltipText: "Foraging in Spring OR Spring Seeds (25%)", completed: false},
+          { id: "box1-m1-s2", name: "Daffodil", season: [SEASONS.SPRING], amount: 1, image: "Spring_Foraging/Daffodil.png", color: "#eac45a", tooltipText: "Foraging in Spring OR Spring Seeds (25%) OR Pierre's shop during Flower Dance", completed: false},
+          { id: "box1-m1-s3", name: "Leek", season: [SEASONS.SPRING], amount: 1, image: "Spring_Foraging/Leek.png", color: "#ede0bd", tooltipText: "Foraging in Spring OR Spring Seeds (25%)", completed: false},
+          { id: "box1-m1-s4", name: "Dandelion", season: [SEASONS.SPRING], amount: 1, image: "Spring_Foraging/Dandelion.png", color: "#eac45a", tooltipText: "Foraging in Spring OR Spring Seeds (25%) OR Pierre's shop during Flower Dance", completed: false},
         ],
       },
 
@@ -153,10 +164,10 @@ const craftsRoomData = [
         title: "Summer Foraging",
         required: 4,
         items: [
-          { id: "box1-m2-s1", name: "Grape", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Summer_Foraging/Grape.png", tooltipText: "Foraging in Summer OR Summer Seeds (33%) OR Grape Starter (Fall Crop)", completed: false},
-          { id: "box1-m2-s2", name: "Spice Berry", season: [SEASONS.SUMMER], amount: 1, image: "Summer_Foraging/Spice_Berry.png", tooltipText: "Foraging in Summer OR Summer Seeds (33%) OR Fruit Bat Cave", completed: false},
-          { id: "box1-m2-s3", name: "Sweet Pea", season: [SEASONS.SUMMER], amount: 1, image: "Summer_Foraging/Sweet_Pea.png", tooltipText: "Foraging in Summer OR Summer Seeds (33%)", completed: false},
-          { id: "box1-m2-s4", name: "Red Baneberry", season: [SEASONS.SUMMER], amount: 1, image: "Summer_Foraging/Red_Baneberry.png", tooltipText: "Foraging in Secret Woods during Summer", completed: false},
+          { id: "box1-m2-s1", name: "Grape", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Summer_Foraging/Grape.png", color: "#ac86d4", tooltipText: "Foraging in Summer OR Summer Seeds (33%) OR Grape Starter (Fall Crop)", completed: false},
+          { id: "box1-m2-s2", name: "Spice Berry", season: [SEASONS.SUMMER], amount: 1, image: "Summer_Foraging/Spice_Berry.png", color: "#ee984c", tooltipText: "Foraging in Summer OR Summer Seeds (33%) OR Fruit Bat Cave", completed: false},
+          { id: "box1-m2-s3", name: "Sweet Pea", season: [SEASONS.SUMMER], amount: 1, image: "Summer_Foraging/Sweet_Pea.png", color: "#e087b0", tooltipText: "Foraging in Summer OR Summer Seeds (33%)", completed: false},
+          { id: "box1-m2-s4", name: "Red Baneberry", season: [SEASONS.SUMMER], amount: 1, image: "Summer_Foraging/Red_Baneberry.png", color: "#d85d55", tooltipText: "Foraging in Secret Woods during Summer", completed: false},
         ],
       },
 
@@ -165,11 +176,11 @@ const craftsRoomData = [
         title: "Fall Foraging",
         required: 5,
         items: [
-          { id: "box1-m3-s1", name: "Common Mushroom", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Common_Mushroom.png", tooltipText: "Foraging in Fall OR Fall Seeds (25%)", completed: false},
-          { id: "box1-m3-s2", name: "Wild Plum", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Wild_Plum.png", tooltipText: "Foraging in Fall OR Fall Seeds (25%)", completed: false},
-          { id: "box1-m3-s3", name: "Hazelnut", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Hazelnut.png", tooltipText: "Foraging in Fall OR Fall Seeds (25%)", completed: false},
-          { id: "box1-m3-s4", name: "Blackberry", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Blackberry.png", tooltipText: "Foraging in Fall OR Fall Seeds (25%)", completed: false},
-          { id: "box1-m3-s5", name: "Mushroom Colony", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Mushroom_Colony.png", tooltipText: "Foraging in Fall (Secret Woods / West Cindersap / Jumino Woods)", completed: false},
+          { id: "box1-m3-s1", name: "Common Mushroom", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Common_Mushroom.png", color: "#bd9169", tooltipText: "Foraging in Fall OR Fall Seeds (25%)", completed: false},
+          { id: "box1-m3-s2", name: "Wild Plum", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Wild_Plum.png", color: "#e087b0", tooltipText: "Foraging in Fall OR Fall Seeds (25%)", completed: false},
+          { id: "box1-m3-s3", name: "Hazelnut", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Hazelnut.png", color: "#bd9169", tooltipText: "Foraging in Fall OR Fall Seeds (25%)", completed: false},
+          { id: "box1-m3-s4", name: "Blackberry", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Blackberry.png", color: "#ac86d4", tooltipText: "Foraging in Fall OR Fall Seeds (25%)", completed: false},
+          { id: "box1-m3-s5", name: "Mushroom Colony", season: [SEASONS.FALL], amount: 1, image: "Fall_Foraging/Mushroom_Colony.png", color: "#ee984c", tooltipText: "Foraging in Fall (Secret Woods / West Cindersap / Jumino Woods)", completed: false},
         ],
       },
 
@@ -178,11 +189,11 @@ const craftsRoomData = [
         title: "Winter Foraging",
         required: 5,
         items: [
-          { id: "box1-m4-s1", name: "Winter Root", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Winter_Root.png", tooltipText: "Foraging in Winter OR Winter Seeds (25%) OR Winter Tilling", completed: false},
-          { id: "box1-m4-s2", name: "Crystal Fruit", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Crystal_Fruit.png", tooltipText: "Foraging in Winter OR Winter Seeds (25%)", completed: false},
-          { id: "box1-m4-s3", name: "Snow Yam", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Snow_Yam.png", tooltipText: "Foraging in Winter OR Winter Seeds (25%) OR Winter Tilling", completed: false},
-          { id: "box1-m4-s4", name: "Crocus", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Crocus.png", tooltipText: "Foraging in Winter OR Winter Seeds (25%)", completed: false},
-          { id: "box1-m4-s5", name: "Bearberry", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Bearberry.png", tooltipText: "Foraging in Secret Woods during Winter", completed: false},
+          { id: "box1-m4-s1", name: "Winter Root", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Winter_Root.png", color: "#ee984c", tooltipText: "Foraging in Winter OR Winter Seeds (25%) OR Winter Tilling", completed: false},
+          { id: "box1-m4-s2", name: "Crystal Fruit", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Crystal_Fruit.png", color: "#7aa7dc", tooltipText: "Foraging in Winter OR Winter Seeds (25%)", completed: false},
+          { id: "box1-m4-s3", name: "Snow Yam", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Snow_Yam.png", color: "#ede0bd", tooltipText: "Foraging in Winter OR Winter Seeds (25%) OR Winter Tilling", completed: false},
+          { id: "box1-m4-s4", name: "Crocus", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Crocus.png", color: "#ac86d4", tooltipText: "Foraging in Winter OR Winter Seeds (25%)", completed: false},
+          { id: "box1-m4-s5", name: "Bearberry", season: [SEASONS.WINTER], amount: 1, image: "Winter_Foraging/Bearberry.png", color: "#d85d55", tooltipText: "Foraging in Secret Woods during Winter", completed: false},
         ],
       },
 
@@ -191,10 +202,10 @@ const craftsRoomData = [
         title: "Construction",
         required: 4,
         items: [
-          { id: "box1-m5-s1", name: "Wood", season: [SEASONS.ANY], amount: 499, image: "Construction/Wood.png", tooltipText: "Chopping trees OR Crates in mines", completed: false},
-          { id: "box1-m5-s2", name: "Clay", season: [SEASONS.ANY], amount: 10, image: "Construction/Clay.png", tooltipText: "Tilling ground", completed: false},
-          { id: "box1-m5-s3", name: "Stone", season: [SEASONS.ANY], amount: 199, image: "Construction/Stone.png", tooltipText: "Mining rocks", completed: false},
-          { id: "box1-m5-s4", name: "Hardwood", season: [SEASONS.ANY], amount: 30, image: "Construction/Hardwood.png", tooltipText: "Mahogany Trees OR Large Stumps/Logs OR Crates in mines", completed: false},
+          { id: "box1-m5-s1", name: "Wood", season: [SEASONS.ANY], amount: 499, image: "Construction/Wood.png", color: "#bd9169", tooltipText: "Chopping trees OR Crates in mines", completed: false},
+          { id: "box1-m5-s2", name: "Clay", season: [SEASONS.ANY], amount: 10, image: "Construction/Clay.png", color: "#bd9169", tooltipText: "Tilling ground", completed: false},
+          { id: "box1-m5-s3", name: "Stone", season: [SEASONS.ANY], amount: 199, image: "Construction/Stone.png", color: "#aab0ba", tooltipText: "Mining rocks", completed: false},
+          { id: "box1-m5-s4", name: "Hardwood", season: [SEASONS.ANY], amount: 30, image: "Construction/Hardwood.png", color: "#d85d55", tooltipText: "Mahogany Trees OR Large Stumps/Logs OR Crates in mines", completed: false},
         ],
       },
 
@@ -203,14 +214,15 @@ const craftsRoomData = [
         title: "Exotic Foraging",
         required: 8,
         items: [
-          { id: "box1-m6-s1", name: "Coconut", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Coconut.png", tooltipText: "Foraging in Calico Desert", completed: false},
-          { id: "box1-m6-s2", name: "Cactus Fruit", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Cactus_Fruit.png", tooltipText: "Foraging in Calico Desert", completed: false},
-          { id: "box1-m6-s3", name: "Cave Carrot", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Cave_Carrot.png", tooltipText: "Tilling in mines", completed: false},
-          { id: "box1-m6-s4", name: "Red Mushroom", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Red_Mushroom.png", tooltipText: "Foraging in caves OR Secret Woods OR Mushroom Cave on Farm", completed: false},
-          { id: "box1-m6-s5", name: "Purple Mushroom", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Purple_Mushroom.png", tooltipText: "Foraging in caves OR Mushroom Cave on Farm (rare)", completed: false},
-          { id: "box1-m6-s6", name: "Fir Wax", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Fir_Wax.png", tooltipText: "Placing Tapper on Fir Tree OR Sold from Bear", completed: false},
-          { id: "box1-m6-s7", name: "Birch Water", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Birch_Water.png", tooltipText: "Placing Tapper on Birch Tree OR Sold from Bear", completed: false},
-          { id: "box1-m6-s8", name: "Pine Tar", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Pine_Tar.png", tooltipText: "Placing Tapper on Pine Tree OR Sold from Bear", completed: false},
+          { id: "box1-m6-s1", name: "Coconut", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Coconut.png", color: "#bd9169", tooltipText: "Foraging in Calico Desert", completed: false},
+          { id: "box1-m6-s2", name: "Cactus Fruit", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Cactus_Fruit.png", color: "#85c47a", tooltipText: "Foraging in Calico Desert", completed: false},
+          { id: "box1-m6-s3", name: "Cave Carrot", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Cave_Carrot.png", color: "#ee984c", tooltipText: "Tilling in mines", completed: false},
+          { id: "box1-m6-s4", name: "Red Mushroom", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Red_Mushroom.png", color: "#d85d55", tooltipText: "Foraging in caves OR Secret Woods OR Mushroom Cave on Farm", completed: false},
+          { id: "box1-m6-s5", name: "Purple Mushroom", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Purple_Mushroom.png", color: "#ac86d4", tooltipText: "Foraging in caves OR Mushroom Cave on Farm (rare)", completed: false},
+          { id: "box1-m6-s6", name: "Fir Wax", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Fir_Wax.png", color: "#eac45a", tooltipText: "Placing Tapper on Fir Tree OR Sold from Bear", completed: false},
+          { id: "box1-m6-s7", name: "Birch Water", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Birch_Water.png", color: "#6fc8c3", tooltipText: "Placing Tapper on Birch Tree OR Sold from Bear", completed: false},
+          { id: "box1-m6-s8", name: "Pine Tar", season: [SEASONS.ANY], amount: 1, image: "Exotic_Foraging/Pine_Tar.png", color: "#ee984c", tooltipText: "Placing Tapper on Pine Tree OR Sold from Bear", completed: false},
+          { id: "box1-m6-s9", name: "Poison Mushroom", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Exotic_Foraging/Poison_Mushroom.png", color: "#ac86d4", tooltipText: "Foraging in Secret Woods in Summer/Fall", completed: false},
         ],
       },
     ],
@@ -234,11 +246,11 @@ const pantryData = [
         title: "Spring Crops",
         required: 5,
         items: [
-          { id: "box2-m1-s1", name: "Parsnip", amount: 1, image: "Spring_Crops/Parsnip.png", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
-          { id: "box2-m1-s2", name: "Green Bean", amount: 1, image: "Spring_Crops/Green_Bean.png", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
-          { id: "box2-m1-s3", name: "Cauliflower", amount: 1, image: "Spring_Crops/Cauliflower.png", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
-          { id: "box2-m1-s4", name: "Potato", amount: 1, image: "Spring_Crops/Potato.png", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
-          { id: "box2-m1-s5", name: "Cucumber", amount: 1, image: "Spring_Crops/Cucumber.png", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false}
+          { id: "box2-m1-s1", name: "Parsnip", amount: 1, image: "Spring_Crops/Parsnip.png", color: "#ede0bd", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
+          { id: "box2-m1-s2", name: "Green Bean", amount: 1, image: "Spring_Crops/Green_Bean.png", color: "#85c47a", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
+          { id: "box2-m1-s3", name: "Cauliflower", amount: 1, image: "Spring_Crops/Cauliflower.png", color: "#ede0bd", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
+          { id: "box2-m1-s4", name: "Potato", amount: 1, image: "Spring_Crops/Potato.png", color: "#bd9169", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
+          { id: "box2-m1-s5", name: "Cucumber", amount: 1, image: "Spring_Crops/Cucumber.png", color: "#85c47a", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false}
         ]
       },
       {
@@ -246,11 +258,11 @@ const pantryData = [
         title: "Summer Crops",
         required: 5,
         items: [
-          { id: "box2-m2-s1", name: "Tomato", amount: 1, image: "Summer_Crops/Tomato.png", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
-          { id: "box2-m2-s2", name: "Hot Pepper", amount: 1, image: "Summer_Crops/Hot_Pepper.png", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
-          { id: "box2-m2-s3", name: "Blueberry", amount: 1, image: "Summer_Crops/Blueberry.png", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
-          { id: "box2-m2-s4", name: "Melon", amount: 1, image: "Summer_Crops/Melon.png", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
-          { id: "box2-m2-s5", name: "Butternut Squash", amount: 1, image: "Summer_Crops/Butternut_Squash.png", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false}
+          { id: "box2-m2-s1", name: "Tomato", amount: 1, image: "Summer_Crops/Tomato.png", color: "#d85d55", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
+          { id: "box2-m2-s2", name: "Hot Pepper", amount: 1, image: "Summer_Crops/Hot_Pepper.png", color: "#d85d55", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
+          { id: "box2-m2-s3", name: "Blueberry", amount: 1, image: "Summer_Crops/Blueberry.png", color: "#7aa7dc", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
+          { id: "box2-m2-s4", name: "Melon", amount: 1, image: "Summer_Crops/Melon.png", color: "#e087b0", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
+          { id: "box2-m2-s5", name: "Butternut Squash", amount: 1, image: "Summer_Crops/Butternut_Squash.png", color: "#ee984c", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false}
         ]
       },
       {
@@ -258,11 +270,11 @@ const pantryData = [
         title: "Fall Crops",
         required: 5,
         items: [
-          { id: "box2-m3-s1", name: "Corn", amount: 1, image: "Fall_Crops/Corn.png", tooltipText: "Summer Crop OR Fall Crop", season: [SEASONS.SUMMER, SEASONS.FALL], completed: false},
-          { id: "box2-m3-s2", name: "Eggplant", amount: 1, image: "Fall_Crops/Eggplant.png", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false},
-          { id: "box2-m3-s3", name: "Pumpkin", amount: 1, image: "Fall_Crops/Pumpkin.png", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false},
-          { id: "box2-m3-s4", name: "Yam", amount: 1, image: "Fall_Crops/Yam.png", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false},
-          { id: "box2-m3-s5", name: "Sweet Potato", amount: 1, image: "Fall_Crops/Sweet_Potato.png", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false}
+          { id: "box2-m3-s1", name: "Corn", amount: 1, image: "Fall_Crops/Corn.png", color: "#eac45a", tooltipText: "Summer Crop OR Fall Crop", season: [SEASONS.SUMMER, SEASONS.FALL], completed: false},
+          { id: "box2-m3-s2", name: "Eggplant", amount: 1, image: "Fall_Crops/Eggplant.png", color: "#ac86d4", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false},
+          { id: "box2-m3-s3", name: "Pumpkin", amount: 1, image: "Fall_Crops/Pumpkin.png", color: "#ee984c", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false},
+          { id: "box2-m3-s4", name: "Yam", amount: 1, image: "Fall_Crops/Yam.png", color: "#bd9169", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false},
+          { id: "box2-m3-s5", name: "Sweet Potato", amount: 1, image: "Fall_Crops/Sweet_Potato.png", color: "#d85d55", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false}
         ]
       },
       {
@@ -270,13 +282,13 @@ const pantryData = [
         title: "Quality Crops",
         required: 5,
         items: [
-          { id: "box2-m4-s1", name: "Gold quality Parsnip", amount: 5, image: "Quality_Crops/Parsnip(1).png", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
-          { id: "box2-m4-s2", name: "Gold quality Melon", amount: 5, image: "Quality_Crops/Melon(1).png", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
-          { id: "box2-m4-s3", name: "Gold quality Pumpkin", amount: 5, image: "Quality_Crops/Pumpkin(1).png", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false},
-          { id: "box2-m4-s4", name: "Gold quality Corn", amount: 5, image: "Quality_Crops/Corn(1).png", tooltipText: "Summer Crop OR Fall Crop", season: [SEASONS.SUMMER, SEASONS.FALL], completed: false},
-          { id: "box2-m4-s5", name: "Gold quality Cucumber", amount: 5, image: "Quality_Crops/Cucumber(1).png", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
-          { id: "box2-m4-s6", name: "Gold quality Butternut Squash", amount: 5, image: "Quality_Crops/Butternut_Squash(1).png", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
-          { id: "box2-m4-s7", name: "Gold quality Sweet Potato", amount: 5, image: "Quality_Crops/Sweet_Potato(1).png", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false}
+          { id: "box2-m4-s1", name: "Gold quality Parsnip", amount: 5, image: "Quality_Crops/Parsnip(1).png", color: "#ede0bd", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
+          { id: "box2-m4-s2", name: "Gold quality Melon", amount: 5, image: "Quality_Crops/Melon(1).png", color: "#e087b0", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
+          { id: "box2-m4-s3", name: "Gold quality Pumpkin", amount: 5, image: "Quality_Crops/Pumpkin(1).png", color: "#ee984c", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false},
+          { id: "box2-m4-s4", name: "Gold quality Corn", amount: 5, image: "Quality_Crops/Corn(1).png", color: "#eac45a", tooltipText: "Summer Crop OR Fall Crop", season: [SEASONS.SUMMER, SEASONS.FALL], completed: false},
+          { id: "box2-m4-s5", name: "Gold quality Cucumber", amount: 5, image: "Quality_Crops/Cucumber(1).png", color: "#85c47a", tooltipText: "Spring Crop", season: [SEASONS.SPRING], completed: false},
+          { id: "box2-m4-s6", name: "Gold quality Butternut Squash", amount: 5, image: "Quality_Crops/Butternut_Squash(1).png", color: "#ee984c", tooltipText: "Summer Crop", season: [SEASONS.SUMMER], completed: false},
+          { id: "box2-m4-s7", name: "Gold quality Sweet Potato", amount: 5, image: "Quality_Crops/Sweet_Potato(1).png", color: "#d85d55", tooltipText: "Fall Crop", season: [SEASONS.FALL], completed: false}
         ]
       },
       {
@@ -284,12 +296,12 @@ const pantryData = [
         title: "Animal",
         required: 5,
         items: [
-          { id: "box2-m5-s1", name: "Large Milk", amount: 1, image: "Animal/Large_Milk.png", tooltipText: "Happy Cows", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m5-s2", name: "Large Goat Milk", amount: 1, image: "Animal/Large_Goat_Milk.png", tooltipText: "Happy Goats", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m5-s3", name: "Wool", amount: 1, image: "Animal/Wool.png", tooltipText: "Rabbits OR Sheep", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m5-s4", name: "Duck Egg", amount: 1, image: "Animal/Duck_Egg.png", tooltipText: "Ducks", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m5-s5", name: "Large Egg (white)", amount: 1, image: "Animal/Large_Egg.png", tooltipText: "Happy White Chickens", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m5-s6", name: "Large Egg (brown)", amount: 1, image: "Animal/Large_Brown_Egg.png", tooltipText: "Happy Brown Chickens", season: [SEASONS.ANY], completed: false}
+          { id: "box2-m5-s1", name: "Large Milk", amount: 1, image: "Animal/Large_Milk.png", color: "#ede0bd", tooltipText: "Happy Cows", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m5-s2", name: "Large Goat Milk", amount: 1, image: "Animal/Large_Goat_Milk.png", color: "#ede0bd", tooltipText: "Happy Goats", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m5-s3", name: "Wool", amount: 1, image: "Animal/Wool.png", color: "#ede0bd", tooltipText: "Rabbits OR Sheep", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m5-s4", name: "Duck Egg", amount: 1, image: "Animal/Duck_Egg.png", color: "#ede0bd", tooltipText: "Ducks", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m5-s5", name: "Large Egg (white)", amount: 1, image: "Animal/Large_Egg.png", color: "#ede0bd", tooltipText: "Happy White Chickens", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m5-s6", name: "Large Egg (brown)", amount: 1, image: "Animal/Large_Brown_Egg.png", color: "#bd9169", tooltipText: "Happy Brown Chickens", season: [SEASONS.ANY], completed: false}
         ]
       },
       {
@@ -297,17 +309,17 @@ const pantryData = [
         title: "Artisan",
         required: 8,
         items: [
-          { id: "box2-m6-s1", name: "Truffle Oil", amount: 1, image: "Artisan/Truffle_Oil.png", tooltipText: "Truffle (from pigs) in Oil Maker", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m6-s2", name: "Cloth", amount: 1, image: "Artisan/Cloth.png", tooltipText: "Wool in Loom", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m6-s3", name: "Goat Cheese", amount: 1, image: "Artisan/Goat_Cheese.png", tooltipText: "Goat Milk in Cheese Press", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m6-s4", name: "Cheese", amount: 1, image: "Artisan/Cheese.png", tooltipText: "Milk in Cheese Press", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m6-s5", name: "Honey", amount: 1, image: "Artisan/Honey.png", tooltipText: "Bee House (Except in Winter)", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], completed: false},
-          { id: "box2-m6-s6", name: "Jelly", amount: 1, image: "Artisan/Jelly.png", tooltipText: "Putting any fruit into a Preserves Jar", season: [SEASONS.ANY], completed: false},
-          { id: "box2-m6-s7", name: "Apricot", amount: 1, image: "Artisan/Apricot.png", tooltipText: "Apricot Tree (During Spring) OR Fruit Bat Farm Cave", season: [SEASONS.SPRING], completed: false},
-          { id: "box2-m6-s8", name: "Orange", amount: 1, image: "Artisan/Orange.png", tooltipText: "Orange Tree (During Summer) OR Fruit Bat Farm Cave", season: [SEASONS.SUMMER], completed: false},
-          { id: "box2-m6-s9", name: "Pear", amount: 1, image: "Artisan/Pear.png", tooltipText: "Pear Tree (During Spring)", season: [SEASONS.SPRING], completed: false},
-          { id: "box2-m6-s10", name: "Nectarine", amount: 1, image: "Artisan/Nectarine.png", tooltipText: "Nectarine Tree (During Summer)", season: [SEASONS.SUMMER], completed: false},
-          { id: "box2-m6-s11", name: "Butter", amount: 1, image: "Artisan/Butter.png", tooltipText: "Any Milk into Butter Churner", season: [SEASONS.ANY], completed: false}
+          { id: "box2-m6-s1", name: "Truffle Oil", amount: 1, image: "Artisan/Truffle_Oil.png", color: "#ee984c", tooltipText: "Truffle (from pigs) in Oil Maker", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m6-s2", name: "Cloth", amount: 1, image: "Artisan/Cloth.png", color: "#ede0bd", tooltipText: "Wool in Loom", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m6-s3", name: "Goat Cheese", amount: 1, image: "Artisan/Goat_Cheese.png", color: "#ede0bd", tooltipText: "Goat Milk in Cheese Press", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m6-s4", name: "Cheese", amount: 1, image: "Artisan/Cheese.png", color: "#eac45a", tooltipText: "Milk in Cheese Press", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m6-s5", name: "Honey", amount: 1, image: "Artisan/Honey.png", color: "#eac45a", tooltipText: "Bee House (Except in Winter)", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], completed: false},
+          { id: "box2-m6-s6", name: "Jelly", amount: 1, image: "Artisan/Jelly.png", color: "#d85d55", tooltipText: "Putting any fruit into a Preserves Jar", season: [SEASONS.ANY], completed: false},
+          { id: "box2-m6-s7", name: "Apricot", amount: 1, image: "Artisan/Apricot.png", color: "#ee984c", tooltipText: "Apricot Tree (During Spring) OR Fruit Bat Farm Cave", season: [SEASONS.SPRING], completed: false},
+          { id: "box2-m6-s8", name: "Orange", amount: 1, image: "Artisan/Orange.png", color: "#ee984c", tooltipText: "Orange Tree (During Summer) OR Fruit Bat Farm Cave", season: [SEASONS.SUMMER], completed: false},
+          { id: "box2-m6-s9", name: "Pear", amount: 1, image: "Artisan/Pear.png", color: "#85c47a", tooltipText: "Pear Tree (During Spring)", season: [SEASONS.SPRING], completed: false},
+          { id: "box2-m6-s10", name: "Nectarine", amount: 1, image: "Artisan/Nectarine.png", color: "#d85d55", tooltipText: "Nectarine Tree (During Summer)", season: [SEASONS.SUMMER], completed: false},
+          { id: "box2-m6-s11", name: "Butter", amount: 1, image: "Artisan/Butter.png", color: "#eac45a", tooltipText: "Any Milk into Butter Churner", season: [SEASONS.ANY], completed: false}
         ]
       }
     ]
@@ -330,12 +342,12 @@ const fishTankData = [
         title: "River Fish",
         required: 6,
         items: [
-          { id: "box3-m1-s1", name: "Sunfish", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "River_Fish/Sunfish.png", tooltipText: "Spring / Summer | Rivers | Not Raining | Before 7pm", completed: false},
-          { id: "box3-m1-s2", name: "Catfish", season: [SEASONS.SPRING, SEASONS.FALL, SEASONS.ANY], amount: 1, image: "River_Fish/Catfish.png", tooltipText: "Spring / Fall | Rivers | Raining | Before 12am OR Any Season | Secret Woods | Raining | Before 12am", completed: false},
-          { id: "box3-m1-s3", name: "Shad", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "River_Fish/Shad.png", tooltipText: "Not Winter | Rivers | Raining | 9am - 2am", completed: false},
-          { id: "box3-m1-s4", name: "Tiger Trout", season: [SEASONS.FALL, SEASONS.WINTER], amount: 1, image: "River_Fish/Tiger_Trout.png", tooltipText: "Fall / Winter | Rivers | Any Weather | Before 7pm", completed: false},
-          { id: "box3-m1-s5", name: "Minnow", season: [SEASONS.ANY], amount: 1, image: "River_Fish/Minnow.png", tooltipText: "Any Season | Any Freshwater (except Adventurer's Summit & Farm) | Any Weather| Before 6pm OR Not Winter | Any Freshwater | Any Weather | Before 6pm", completed: false},
-          { id: "box3-m1-s6", name: "Goldfish", season: [SEASONS.SPRING], amount: 1, image: "River_Fish/Goldfish.png", tooltipText: "Spring | Bluemoon Vineyard River / Pelican Town | Sunny Weather | 10am - 5pm", completed: false},
+          { id: "box3-m1-s1", name: "Sunfish", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "River_Fish/Sunfish.png", color: "#bd9169", tooltipText: "Spring / Summer | Rivers | Not Raining | Before 7pm", completed: false},
+          { id: "box3-m1-s2", name: "Catfish", season: [SEASONS.SPRING, SEASONS.FALL, SEASONS.ANY], amount: 1, image: "River_Fish/Catfish.png", color: "#e087b0", tooltipText: "Spring/Fall | Rivers | Rain | 6am-midnight OR Summer | Secret Woods/Witch's Swamp | Rain OR Winter with Rain Totem", completed: false},
+          { id: "box3-m1-s3", name: "Shad", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "River_Fish/Shad.png", color: "#85c47a", tooltipText: "Not Winter | Rivers | Raining | 9am - 2am", completed: false},
+          { id: "box3-m1-s4", name: "Tiger Trout", season: [SEASONS.FALL, SEASONS.WINTER], amount: 1, image: "River_Fish/Tiger_Trout.png", color: "#bd9169", tooltipText: "Fall / Winter | Rivers | Any Weather | Before 7pm", completed: false},
+          { id: "box3-m1-s5", name: "Minnow", season: [SEASONS.ANY], amount: 1, image: "River_Fish/Minnow.png", color: "#bd9169", tooltipText: "Any Season | Any Freshwater (except Adventurer's Summit & Farm) | Any Weather| Before 6pm OR Not Winter | Any Freshwater | Any Weather | Before 6pm", completed: false},
+          { id: "box3-m1-s6", name: "Goldfish", season: [SEASONS.SPRING], amount: 1, image: "River_Fish/Goldfish.png", color: "#ee984c", tooltipText: "Spring | Bluemoon Vineyard River / Pelican Town | Sunny Weather | 10am - 5pm", completed: false},
         ],
       },
       {
@@ -343,11 +355,11 @@ const fishTankData = [
         title: "Lake Fish",
         required: 5,
         items: [
-          { id: "box3-m2-s1", name: "Largemouth Bass", season: [SEASONS.ANY], amount: 1, image: "Lake_Fish/Largemouth_Bass.png", tooltipText: "Any Season | Mountain Lake | Any Weather | Before 7pm", completed: false},
-          { id: "box3-m2-s2", name: "Carp", season: [SEASONS.ANY, SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Lake_Fish/Carp.png", tooltipText: "Any Season | Secret Woods / Sewers | Any Weather | All Day OR Not Winter | Mountain Lake | Any Weather | All Day", completed: false},
-          { id: "box3-m2-s3", name: "Bullhead", season: [SEASONS.ANY], amount: 1, image: "Lake_Fish/Bullhead.png", tooltipText: "Any Season | Mountain Lake | Any Weather | All Day", completed: false},
-          { id: "box3-m2-s4", name: "Sturgeon", season: [SEASONS.SUMMER, SEASONS.WINTER], amount: 1, image: "Lake_Fish/Sturgeon.png", tooltipText: "Summer / Winter | Mountain Lake | Any Weather | Before 7pm", completed: false},
-          { id: "box3-m2-s5", name: "Tadpole", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "Lake_Fish/Tadpole.png", tooltipText: "Spring / Summer | Mountain Lake | Any Weather | All Day", completed: false},
+          { id: "box3-m2-s1", name: "Largemouth Bass", season: [SEASONS.ANY], amount: 1, image: "Lake_Fish/Largemouth_Bass.png", color: "#85c47a", tooltipText: "Any Season | Mountain Lake | Any Weather | Before 7pm", completed: false},
+          { id: "box3-m2-s2", name: "Carp", season: [SEASONS.ANY, SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Lake_Fish/Carp.png", color: "#ee984c", tooltipText: "Any Season | Secret Woods / Sewers | Any Weather | All Day OR Not Winter | Mountain Lake | Any Weather | All Day", completed: false},
+          { id: "box3-m2-s3", name: "Bullhead", season: [SEASONS.ANY], amount: 1, image: "Lake_Fish/Bullhead.png", color: "#bd9169", tooltipText: "Any Season | Mountain Lake | Any Weather | All Day", completed: false},
+          { id: "box3-m2-s4", name: "Sturgeon", season: [SEASONS.SUMMER, SEASONS.WINTER], amount: 1, image: "Lake_Fish/Sturgeon.png", color: "#6fc8c3", tooltipText: "Summer / Winter | Mountain Lake | Any Weather | Before 7pm", completed: false},
+          { id: "box3-m2-s5", name: "Tadpole", season: [SEASONS.SPRING], amount: 1, image: "Lake_Fish/Tadpole.png", color: "#aab0ba", tooltipText: "Spring | Mountain Lake | Any Weather | All Day", completed: false},
         ],
       },
       {
@@ -355,11 +367,11 @@ const fishTankData = [
         title: "Ocean Fish",
         required: 5,
         items: [
-          { id: "box3-m3-s1", name: "Sardine", season: [SEASONS.SPRING, SEASONS.FALL, SEASONS.WINTER], amount: 1, image: "Ocean_Fish/Sardine.png", tooltipText: "Not Summer | Ocean | Any Weather | Before 7pm", completed: false},
-          { id: "box3-m3-s2", name: "Tuna", season: [SEASONS.SUMMER, SEASONS.WINTER], amount: 1, image: "Ocean_Fish/Tuna.png", tooltipText: "Summer / Winter | Ocean | Any Weather | Before 7pm", completed: false},
-          { id: "box3-m3-s3", name: "Red Snapper", season: [SEASONS.SUMMER, SEASONS.FALL, SEASONS.WINTER], amount: 1, image: "Ocean_Fish/Red_Snapper.png", tooltipText: "Not Spring | Ocean | Rain | Before 7pm", completed: false},
-          { id: "box3-m3-s4", name: "Tilapia", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Ocean_Fish/Tilapia.png", tooltipText: "Summer / Fall | Ocean | Any Weather | Before 2pm", completed: false},
-          { id: "box3-m3-s5", name: "Starfish", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.WINTER], amount: 1, image: "Ocean_Fish/Starfish.png", tooltipText: "Not Fall | Beach (Ocean) | Any Weather | Before 10pm", completed: false},
+          { id: "box3-m3-s1", name: "Sardine", season: [SEASONS.SPRING, SEASONS.FALL, SEASONS.WINTER], amount: 1, image: "Ocean_Fish/Sardine.png", color: "#7aa7dc", tooltipText: "Not Summer | Ocean | Any Weather | Before 7pm", completed: false},
+          { id: "box3-m3-s2", name: "Tuna", season: [SEASONS.SUMMER, SEASONS.WINTER], amount: 1, image: "Ocean_Fish/Tuna.png", color: "#7aa7dc", tooltipText: "Summer / Winter | Ocean | Any Weather | Before 7pm", completed: false},
+          { id: "box3-m3-s3", name: "Red Snapper", season: [SEASONS.SUMMER, SEASONS.FALL, SEASONS.WINTER], amount: 1, image: "Ocean_Fish/Red_Snapper.png", color: "#d85d55", tooltipText: "Summer/Fall or Winter with Rain Totem | Ocean | Rain | 6am-7pm", completed: false},
+          { id: "box3-m3-s4", name: "Tilapia", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Ocean_Fish/Tilapia.png", color: "#d85d55", tooltipText: "Summer / Fall | Ocean | Any Weather | Before 2pm", completed: false},
+          { id: "box3-m3-s5", name: "Starfish", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.WINTER], amount: 1, image: "Ocean_Fish/Starfish.png", color: "#e087b0", tooltipText: "Not Fall | Beach (Ocean) | Any Weather | Before 10pm", completed: false},
         ],
       },
       {
@@ -367,27 +379,27 @@ const fishTankData = [
         title: "Night Fishing",
         required: 4,
         items: [
-          { id: "box3-m4-s1", name: "Walleye", season: [SEASONS.FALL, SEASONS.WINTER], amount: 1, image: "Night_Fishing/Walleye.png", tooltipText: "Fall / Winter | Rivers / Mountain Lake | Rain | 12pm-2am", completed: false},
-          { id: "box3-m4-s2", name: "Bream", season: [SEASONS.ANY], amount: 1, image: "Night_Fishing/Bream.png", tooltipText: "Any Season | Rivers | Any Weather | 6pm-2am", completed: false},
-          { id: "box3-m4-s3", name: "Eel", season: [SEASONS.SPRING, SEASONS.FALL], amount: 1, image: "Night_Fishing/Eel.png", tooltipText: "Spring / Fall | Ocean | Rain | 4pm-2am", completed: false},
-          { id: "box3-m4-s4", name: "Frog", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "Night_Fishing/Frog.png", tooltipText: "Spring / Summer | Mountain Lake | Rain | 6pm-2am", completed: false},
+          { id: "box3-m4-s1", name: "Walleye", season: [SEASONS.FALL, SEASONS.WINTER], amount: 1, image: "Night_Fishing/Walleye.png", color: "#eac45a", tooltipText: "Fall or Winter with Rain Totem | Rivers / Mountain Lake / Cindersap Forest Pond | Rain | 12pm-2am", completed: false},
+          { id: "box3-m4-s2", name: "Bream", season: [SEASONS.ANY], amount: 1, image: "Night_Fishing/Bream.png", color: "#7aa7dc", tooltipText: "Any Season | Rivers | Any Weather | 6pm-2am", completed: false},
+          { id: "box3-m4-s3", name: "Eel", season: [SEASONS.SPRING, SEASONS.FALL], amount: 1, image: "Night_Fishing/Eel.png", color: "#bd9169", tooltipText: "Spring / Fall | Ocean | Rain | 4pm-2am", completed: false},
+          { id: "box3-m4-s4", name: "Frog", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "Night_Fishing/Frog.png", color: "#85c47a", tooltipText: "Spring / Summer | Mountain Lake | Rain | 6pm-2am", completed: false},
         ],
       },
       {
         id: "box3-m5",
         title: "Crab Pot",
-        required: 10,
+        required: 5,
         items: [
-          { id: "box3-m5-s1", name: "Lobster", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Lobster.png", tooltipText: "Any Season | Crab Pots: Saltwater", completed: false},
-          { id: "box3-m5-s2", name: "Crayfish", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Crayfish.png", tooltipText: "Any Season | Crab Pots: Freshwater", completed: false},
-          { id: "box3-m5-s3", name: "Crab", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Crab.png", tooltipText: "Any Season | Crab Pots: Saltwater OR Occasionally dropped by (Rock/Lava) Crabs in Mines", completed: false},
-          { id: "box3-m5-s4", name: "Cockle", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Cockle.png", tooltipText: "Any Season | Crab Pots: Saltwater OR Beach Foraging", completed: false},
-          { id: "box3-m5-s5", name: "Mussel", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Mussel.png", tooltipText: "Any Season | Crab Pots: Saltwater OR Beach Foraging", completed: false},
-          { id: "box3-m5-s6", name: "Shrimp", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Shrimp.png", tooltipText: "Any Season | Crab Pots: Saltwater", completed: false},
-          { id: "box3-m5-s7", name: "Snail", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Snail.png", tooltipText: "Any Season | Crab Pots: Freshwater", completed: false},
-          { id: "box3-m5-s8", name: "Periwinkle", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Periwinkle.png", tooltipText: "Any Season | Crab Pots: Freshwater", completed: false},
-          { id: "box3-m5-s9", name: "Oyster", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Oyster.png", tooltipText: "Any Season | Crab Pots: Saltwater OR Beach Foraging", completed: false},
-          { id: "box3-m5-s10", name: "Clam", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Clam.png", tooltipText: "Any Season | Crab Pots: Saltwater OR Beach Foraging", completed: false},
+          { id: "box3-m5-s1", name: "Lobster", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Lobster.png", color: "#d85d55", tooltipText: "Any Season | Crab Pots: Saltwater", completed: false},
+          { id: "box3-m5-s2", name: "Crayfish", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Crayfish.png", color: "#aab0ba", tooltipText: "Any Season | Crab Pots: Freshwater", completed: false},
+          { id: "box3-m5-s3", name: "Crab", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Crab.png", color: "#d85d55", tooltipText: "Any Season | Crab Pots: Saltwater OR Occasionally dropped by (Rock/Lava) Crabs in Mines", completed: false},
+          { id: "box3-m5-s4", name: "Cockle", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Cockle.png", color: "#aab0ba", tooltipText: "Any Season | Crab Pots: Saltwater OR Beach Foraging", completed: false},
+          { id: "box3-m5-s5", name: "Mussel", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Mussel.png", color: "#7aa7dc", tooltipText: "Any Season | Crab Pots: Saltwater OR Beach Foraging", completed: false},
+          { id: "box3-m5-s6", name: "Shrimp", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Shrimp.png", color: "#d85d55", tooltipText: "Any Season | Crab Pots: Saltwater", completed: false},
+          { id: "box3-m5-s7", name: "Snail", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Snail.png", color: "#85c47a", tooltipText: "Any Season | Crab Pots: Freshwater", completed: false},
+          { id: "box3-m5-s8", name: "Periwinkle", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Periwinkle.png", color: "#6fc8c3", tooltipText: "Any Season | Crab Pots: Freshwater", completed: false},
+          { id: "box3-m5-s9", name: "Oyster", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Oyster.png", color: "#aab0ba", tooltipText: "Any Season | Crab Pots: Saltwater OR Beach Foraging", completed: false},
+          { id: "box3-m5-s10", name: "Clam", season: [SEASONS.ANY], amount: 1, image: "Crab_Pot/Clam.png", color: "#6fc8c3", tooltipText: "Any Season | Crab Pots: Saltwater OR Beach Foraging", completed: false},
         ],
       },
       {
@@ -395,12 +407,12 @@ const fishTankData = [
         title: "Specialty Fish",
         required: 6,
         items: [
-          { id: "box3-m6-s1", name: "Pufferfish", season: [SEASONS.SUMMER], amount: 1, image: "Specialty_Fish/Pufferfish.png", tooltipText: "Summer | Ocean | Sunny | 12pm-4pm OR Traveling Cart", completed: false},
-          { id: "box3-m6-s2", name: "Ghostfish", season: [SEASONS.ANY], amount: 1, image: "Specialty_Fish/Ghostfish.png", tooltipText: "Any Season | Floor (20/60) in Mines | All Day OR Traveling Cart", completed: false},
-          { id: "box3-m6-s3", name: "Sandfish", season: [SEASONS.ANY], amount: 1, image: "Specialty_Fish/Sandfish.png", tooltipText: "Any Season | The Desert | Before 8pm OR Traveling Cart", completed: false},
-          { id: "box3-m6-s4", name: "Woodskip", season: [SEASONS.ANY], amount: 1, image: "Specialty_Fish/Woodskip.png", tooltipText: "Any Season | Secret Woods | Any Weather | All Day OR Traveling Cart", completed: false},
-          { id: "box3-m6-s5", name: "King Salmon", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "Specialty_Fish/King_Salmon.png", tooltipText: "Spring / Summer | Bottom of Forest West | Any Weather | Before 8pm", completed: false},
-          { id: "box3-m6-s6", name: "Butterfish", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Specialty_Fish/Butterfish.png", tooltipText: "Not Winter | Shearwater Bridge | Sunny | All Day OR Summer | Forest West | Sunny | All Day", completed: false},
+          { id: "box3-m6-s1", name: "Pufferfish", season: [SEASONS.SUMMER], amount: 1, image: "Specialty_Fish/Pufferfish.png", color: "#eac45a", tooltipText: "Summer | Ocean | Sunny | 12pm-4pm OR Traveling Cart", completed: false},
+          { id: "box3-m6-s2", name: "Ghostfish", season: [SEASONS.ANY], amount: 1, image: "Specialty_Fish/Ghostfish.png", color: "#ee984c", tooltipText: "Any Season | Floor (20/60) in Mines | All Day OR Traveling Cart", completed: false},
+          { id: "box3-m6-s3", name: "Sandfish", season: [SEASONS.ANY], amount: 1, image: "Specialty_Fish/Sandfish.png", color: "#ee984c", tooltipText: "Any Season | The Desert | Before 8pm OR Traveling Cart", completed: false},
+          { id: "box3-m6-s4", name: "Woodskip", season: [SEASONS.ANY], amount: 1, image: "Specialty_Fish/Woodskip.png", color: "#d85d55", tooltipText: "Any Season | Secret Woods | Any Weather | All Day OR Traveling Cart", completed: false},
+          { id: "box3-m6-s5", name: "King Salmon", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "Specialty_Fish/King_Salmon.png", color: "#d85d55", tooltipText: "Spring / Summer | Bottom of Forest West | Any Weather | Before 8pm", completed: false},
+          { id: "box3-m6-s6", name: "Butterfish", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Specialty_Fish/Butterfish.png", color: "#eac45a", tooltipText: "Not Winter | Shearwater Bridge | Sunny | All Day OR Summer | Forest West | Sunny | All Day", completed: false},
         ],
       },
     ],
@@ -425,9 +437,9 @@ const boilerRoomData = [
         title: "Blacksmith's",
         required: 3,
         items: [
-          { id: "box4-m1-s1", name: "Copper Bar", season: [SEASONS.ANY], amount: 1, image: "Blacksmith/Copper_Bar.png", tooltipText: "5 Copper into Furnace", completed: false},
-          { id: "box4-m1-s2", name: "Iron Bar", season: [SEASONS.ANY], amount: 1, image: "Blacksmith/Iron_Bar.png", tooltipText: "5 Iron into Furnace", completed: false},
-          { id: "box4-m1-s3", name: "Gold Bar", season: [SEASONS.ANY], amount: 1, image: "Blacksmith/Gold_Bar.png", tooltipText: "5 Gold into Furnace", completed: false},
+          { id: "box4-m1-s1", name: "Copper Bar", season: [SEASONS.ANY], amount: 1, image: "Blacksmith/Copper_Bar.png", color: "#ee984c", tooltipText: "5 Copper into Furnace", completed: false},
+          { id: "box4-m1-s2", name: "Iron Bar", season: [SEASONS.ANY], amount: 1, image: "Blacksmith/Iron_Bar.png", color: "#aab0ba", tooltipText: "5 Iron into Furnace", completed: false},
+          { id: "box4-m1-s3", name: "Gold Bar", season: [SEASONS.ANY], amount: 1, image: "Blacksmith/Gold_Bar.png", color: "#eac45a", tooltipText: "5 Gold into Furnace", completed: false},
         ],
       },
       {
@@ -435,10 +447,10 @@ const boilerRoomData = [
         title: "Geologist's",
         required: 4,
         items: [
-          { id: "box4-m2-s1", name: "Quartz", season: [SEASONS.ANY], amount: 1, image: "Gelogist/Quartz.png", tooltipText: "Foraging in Mines OR Stone Golems (floors 31–39, 10% Chance)", completed: false},
-          { id: "box4-m2-s2", name: "Earth Crystal", season: [SEASONS.ANY], amount: 1, image: "Gelogist/Earth_Crystal.png", tooltipText: "Foraging in Mines (floors 1–39) OR Geodes / Omni-Geodes OR Duggies (10% Chance)", completed: false},
-          { id: "box4-m2-s3", name: "Frozen Tear", season: [SEASONS.ANY], amount: 1, image: "Gelogist/Frozen_Tear.png", tooltipText: "Foraging in Mines (floors 41–79) OR Frozen Geodes / Omni-Geodes OR Dust Mites (2% Chance)", completed: false},
-          { id: "box4-m2-s4", name: "Fire Quartz", season: [SEASONS.ANY], amount: 1, image: "Gelogist/Fire_Quartz.png", tooltipText: "Foraging in Mines (floors 80+) OR Magma Geodes / Omni-Geodes", completed: false},
+          { id: "box4-m2-s1", name: "Quartz", season: [SEASONS.ANY], amount: 1, image: "Gelogist/Quartz.png", color: "#ede0bd", tooltipText: "Foraging in Mines OR Stone Golems (floors 31–39, 10% Chance)", completed: false},
+          { id: "box4-m2-s2", name: "Earth Crystal", season: [SEASONS.ANY], amount: 1, image: "Gelogist/Earth_Crystal.png", color: "#ee984c", tooltipText: "Foraging in Mines (floors 1–39) OR Geodes / Omni-Geodes OR Duggies (10% Chance)", completed: false},
+          { id: "box4-m2-s3", name: "Frozen Tear", season: [SEASONS.ANY], amount: 1, image: "Gelogist/Frozen_Tear.png", color: "#7aa7dc", tooltipText: "Foraging in Mines (floors 41–79) OR Frozen Geodes / Omni-Geodes OR Dust Mites (2% Chance)", completed: false},
+          { id: "box4-m2-s4", name: "Fire Quartz", season: [SEASONS.ANY], amount: 1, image: "Gelogist/Fire_Quartz.png", color: "#d85d55", tooltipText: "Foraging in Mines (floors 80+) OR Magma Geodes / Omni-Geodes", completed: false},
         ],
       },
       {
@@ -446,10 +458,10 @@ const boilerRoomData = [
         title: "Adventurer's",
         required: 2,
         items: [
-          { id: "box4-m3-s1", name: "Slime", season: [SEASONS.ANY], amount: 99, image: "Adventurer/Slime.png", tooltipText: "Killing Slimes in Mines (Any Floor)", completed: false},
-          { id: "box4-m3-s2", name: "Bat Wings", season: [SEASONS.ANY], amount: 10, image: "Adventurer/Bat_Wing.png", tooltipText: "Killing Bats in Mines (Any Floor past 30)", completed: false},
-          { id: "box4-m3-s3", name: "Solar Essence", season: [SEASONS.ANY], amount: 1, image: "Adventurer/Solar_Essence.png", tooltipText: "Ghosts (51–79) OR Metal Heads (81–119) OR Squid Kids (91–119)", completed: false},
-          { id: "box4-m3-s4", name: "Void Essence", season: [SEASONS.ANY], amount: 1, image: "Adventurer/Void_Essence.png", tooltipText: "Shadow Brutes / Shamans (Floors 80+)", completed: false},
+          { id: "box4-m3-s1", name: "Slime", season: [SEASONS.ANY], amount: 99, image: "Adventurer/Slime.png", color: "#85c47a", tooltipText: "Killing Slimes in Mines (Any Floor)", completed: false},
+          { id: "box4-m3-s2", name: "Bat Wings", season: [SEASONS.ANY], amount: 10, image: "Adventurer/Bat_Wing.png", color: "#ac86d4", tooltipText: "Killing Bats in Mines (Any Floor past 30)", completed: false},
+          { id: "box4-m3-s3", name: "Solar Essence", season: [SEASONS.ANY], amount: 1, image: "Adventurer/Solar_Essence.png", color: "#eac45a", tooltipText: "Ghosts (51–79) OR Metal Heads (81–119) OR Squid Kids (91–119)", completed: false},
+          { id: "box4-m3-s4", name: "Void Essence", season: [SEASONS.ANY], amount: 1, image: "Adventurer/Void_Essence.png", color: "#e087b0", tooltipText: "Shadow Brutes / Shamans (Floors 80+)", completed: false},
         ],
       },
     ],
@@ -473,13 +485,13 @@ const bulletinBoardData = [
         title: "Chef's",
         required: 7,
         items: [
-          { id: "box5-m1-s1", name: "Maple Syrup", season: [SEASONS.ANY], amount: 1, image: "Chef/Maple_Syrup.png", tooltipText: "Placing Tapper on Maple Tree OR Sold from Bear", completed: false},
-          { id: "box5-m1-s2", name: "Fiddlehead Fern", season: [SEASONS.SUMMER], amount: 1, image: "Chef/Fiddlehead_Fern.png", tooltipText: "Summer | Foraging in Secret Woods", completed: false},
-          { id: "box5-m1-s3", name: "Truffle", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Chef/Truffle.png", tooltipText: "Not Winter | Happy Pigs outside", completed: false},
-          { id: "box5-m1-s4", name: "Poppy", season: [SEASONS.SUMMER], amount: 1, image: "Chef/Poppy.png", tooltipText: "Summer Crop", completed: false},
-          { id: "box5-m1-s5", name: "Maki Roll", season: [SEASONS.ANY], amount: 1, image: "Chef/Maki_Roll.png", tooltipText: "Cooking (need recipe from TV Show) OR Occasionally sold by Gus OR Occasionally sold by Krobus on Saturdays", completed: false},
-          { id: "box5-m1-s6", name: "Fried Egg", season: [SEASONS.ANY], amount: 1, image: "Chef/Fried_Egg.png", tooltipText: "Cooking OR Occasionally sold by Gus OR Occasionally sold by Krobus on Saturdays", completed: false},
-          { id: "box5-m1-s7", name: "Candy", season: [SEASONS.ANY], amount: 1, image: "Chef/Candy.png", tooltipText: "Cooking (need recipe sold by Gus)", completed: false},
+          { id: "box5-m1-s1", name: "Maple Syrup", season: [SEASONS.ANY], amount: 1, image: "Chef/Maple_Syrup.png", color: "#ee984c", tooltipText: "Placing Tapper on Maple Tree OR Sold from Bear", completed: false},
+          { id: "box5-m1-s2", name: "Fiddlehead Fern", season: [SEASONS.SUMMER], amount: 1, image: "Chef/Fiddlehead_Fern.png", color: "#85c47a", tooltipText: "Summer | Foraging in Secret Woods", completed: false},
+          { id: "box5-m1-s3", name: "Truffle", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Chef/Truffle.png", color: "#bd9169", tooltipText: "Not Winter | Happy Pigs outside", completed: false},
+          { id: "box5-m1-s4", name: "Poppy", season: [SEASONS.SUMMER], amount: 1, image: "Chef/Poppy.png", color: "#d85d55", tooltipText: "Summer Crop", completed: false},
+          { id: "box5-m1-s5", name: "Maki Roll", season: [SEASONS.ANY], amount: 1, image: "Chef/Maki_Roll.png", color: "#85c47a", tooltipText: "Cooking (need recipe from TV Show) OR Occasionally sold by Gus OR Occasionally sold by Krobus on Saturdays", completed: false},
+          { id: "box5-m1-s6", name: "Fried Egg", season: [SEASONS.ANY], amount: 1, image: "Chef/Fried_Egg.png", color: "#eac45a", tooltipText: "Cooking OR Occasionally sold by Gus OR Occasionally sold by Krobus on Saturdays", completed: false},
+          { id: "box5-m1-s7", name: "Candy", season: [SEASONS.ANY], amount: 1, image: "Chef/Candy.png", color: "#7aa7dc", tooltipText: "Cooking (need recipe sold by Gus)", completed: false},
         ],
       },
       {
@@ -487,9 +499,9 @@ const bulletinBoardData = [
         title: "Fodder",
         required: 3,
         items: [
-          { id: "box5-m2-s1", name: "Wheat", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 10, image: "Fodder/Wheat.png", tooltipText: "Summer and Fall Crop", completed: false},
-          { id: "box5-m2-s2", name: "Hay", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 10, image: "Fodder/Hay.png", tooltipText: "Not Winter | Scything grass when Silo is on the Farm", completed: false},
-          { id: "box5-m2-s3", name: "Apple", season: [SEASONS.FALL], amount: 3, image: "Fodder/Apple.png", tooltipText: "Apple trees during Fall OR Fruit Bat Cave on Farm", completed: false},
+          { id: "box5-m2-s1", name: "Wheat", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 10, image: "Fodder/Wheat.png", color: "#eac45a", tooltipText: "Summer and Fall Crop", completed: false},
+          { id: "box5-m2-s2", name: "Hay", season: [SEASONS.SPRING, SEASONS.SUMMER, SEASONS.FALL], amount: 10, image: "Fodder/Hay.png", color: "#eac45a", tooltipText: "Not Winter | Scything grass when Silo is on the Farm", completed: false},
+          { id: "box5-m2-s3", name: "Apple", season: [SEASONS.FALL], amount: 3, image: "Fodder/Apple.png", color: "#d85d55", tooltipText: "Apple trees during Fall OR Fruit Bat Cave on Farm", completed: false},
         ],
       },
       {
@@ -497,11 +509,11 @@ const bulletinBoardData = [
         title: "Enchanter's",
         required: 5,
         items: [
-          { id: "box5-m3-s1", name: "Oak Resin", season: [SEASONS.ANY], amount: 1, image: "Enchanter/Oak_Resin.png", tooltipText: "Placing Tapper on Oak Tree OR Sold from Bear", completed: false},
-          { id: "box5-m3-s2", name: "Wine", season: [SEASONS.ANY], amount: 1, image: "Enchanter/Wine.png", tooltipText: "Placing Fruit inside a Keg", completed: false},
-          { id: "box5-m3-s3", name: "Rabbit's Foot", season: [SEASONS.ANY], amount: 1, image: "Enchanter/Rabbit's_Foot.png", tooltipText: "Happy Rabbits OR Traveling Cart", completed: false},
-          { id: "box5-m3-s4", name: "Pomegranate", season: [SEASONS.FALL], amount: 1, image: "Enchanter/Pomegranate.png", tooltipText: "Pomegranate trees during Fall OR Fruit Bat Cave on Farm", completed: false},
-          { id: "box5-m3-s5", name: "Four Leaf Clover", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "Enchanter/Four_Leaf_Clover.png", tooltipText: "Spring / Summer | Secret Woods", completed: false},
+          { id: "box5-m3-s1", name: "Oak Resin", season: [SEASONS.ANY], amount: 1, image: "Enchanter/Oak_Resin.png", color: "#85c47a", tooltipText: "Placing Tapper on Oak Tree OR Sold from Bear", completed: false},
+          { id: "box5-m3-s2", name: "Wine", season: [SEASONS.ANY], amount: 1, image: "Enchanter/Wine.png", color: "#ac86d4", tooltipText: "Placing Fruit inside a Keg", completed: false},
+          { id: "box5-m3-s3", name: "Rabbit's Foot", season: [SEASONS.ANY], amount: 1, image: "Enchanter/Rabbit's_Foot.png", color: "#ede0bd", tooltipText: "Happy Rabbits OR Traveling Cart", completed: false},
+          { id: "box5-m3-s4", name: "Pomegranate", season: [SEASONS.FALL, SEASONS.ANY], amount: 1, image: "Enchanter/Pomegranate.png", color: "#d85d55", tooltipText: "Pomegranate trees during Fall OR Fruit Bat Cave on Farm", completed: false},
+          { id: "box5-m3-s5", name: "Four Leaf Clover", season: [SEASONS.SPRING, SEASONS.SUMMER], amount: 1, image: "Enchanter/Four_Leaf_Clover.png", color: "#85c47a", tooltipText: "Spring / Summer | Secret Woods", completed: false},
         ],
       },
       {
@@ -509,11 +521,11 @@ const bulletinBoardData = [
         title: "Field Research",
         required: 5,
         items: [
-          { id: "box5-m4-s1", name: "Purple Mushroom", season: [SEASONS.ANY], amount: 1, image: "Field_Research/Purple_Mushroom (1).png", tooltipText: "Foraging in caves starting floor 81 OR Mushroom Cave on Farm (rare)", completed: false},
-          { id: "box5-m4-s2", name: "Nautilus Shell", season: [SEASONS.WINTER], amount: 1, image: "Field_Research/Nautilus_Shell.png", tooltipText: "Winter | Foraging at the Beach", completed: false},
-          { id: "box5-m4-s3", name: "Chub", season: [SEASONS.ANY], amount: 1, image: "Field_Research/Chub.png", tooltipText: "Any Season | Moutain Lake / Forest River | Any Weather | All Day", completed: false},
-          { id: "box5-m4-s4", name: "Frozen Geode", season: [SEASONS.ANY], amount: 1, image: "Field_Research/Frozen_Geode.png", tooltipText: "Mining in floors 41-79 OR Treasure from fishing", completed: false},
-          { id: "box5-m4-s5", name: "Amber", season: [SEASONS.ANY], amount: 1, image: "Field_Research/Amber.png", tooltipText: "Artifact Spots in The Adventures Summit (most common here) / The Mountain / The Railroad / The Mines", completed: false},
+          { id: "box5-m4-s1", name: "Purple Mushroom", season: [SEASONS.ANY], amount: 1, image: "Field_Research/Purple_Mushroom (1).png", color: "#ac86d4", tooltipText: "Foraging in caves starting floor 81 OR Mushroom Cave on Farm (rare)", completed: false},
+          { id: "box5-m4-s2", name: "Nautilus Shell", season: [SEASONS.WINTER], amount: 1, image: "Field_Research/Nautilus_Shell.png", color: "#ee984c", tooltipText: "Winter | Foraging at the Beach", completed: false},
+          { id: "box5-m4-s3", name: "Chub", season: [SEASONS.ANY], amount: 1, image: "Field_Research/Chub.png", color: "#aab0ba", tooltipText: "Any Season | Moutain Lake / Forest River | Any Weather | All Day", completed: false},
+          { id: "box5-m4-s4", name: "Frozen Geode", season: [SEASONS.ANY], amount: 1, image: "Field_Research/Frozen_Geode.png", color: "#7aa7dc", tooltipText: "Mining in floors 41-79 OR Treasure from fishing", completed: false},
+          { id: "box5-m4-s5", name: "Amber", season: [SEASONS.ANY], amount: 1, image: "Field_Research/Amber.png", color: "#ee984c", tooltipText: "Artifact Spots in The Adventures Summit (most common here) / The Mountain / The Railroad / The Mines", completed: false},
         ],
       },
       {
@@ -521,13 +533,13 @@ const bulletinBoardData = [
         title: "Dye",
         required: 7,
         items: [
-          { id: "box5-m5-s1", name: "Red Mushroom", season: [SEASONS.SUMMER, SEASONS.FALL, SEASONS.ANY], amount: 1, image: "Dye/Red_Mushroom (1).png", tooltipText: "Foraging in caves on mushroom floors (chance to spawn starting floor 81) OR Secret Woods Foragable (Summer/Fall) OR Mushroom Cave on Farm", completed: false},
-          { id: "box5-m5-s2", name: "Sea Urchin", season: [SEASONS.ANY, SEASONS.SUMMER], amount: 1, image: "Dye/Sea_Urchin.png", tooltipText: "Any Season | Right of the bridge on the Beach OR Summer | Anywhere on the Beach", completed: false},
-          { id: "box5-m5-s3", name: "Sunflower", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Dye/Sunflower.png", tooltipText: "Summer / Fall crop", completed: false},
-          { id: "box5-m5-s4", name: "Duck Feather", season: [SEASONS.ANY], amount: 1, image: "Dye/Duck_Feather.png", tooltipText: "Happy Ducks", completed: false},
-          { id: "box5-m5-s5", name: "Aquamarine", season: [SEASONS.ANY], amount: 1, image: "Dye/Aquamarine.png", tooltipText: "(Gem Nodes / Aquamarine Nodes) after floor 40" },
-          { id: "box5-m5-s6", name: "Red Cabbage", season: [SEASONS.SUMMER], amount: 1, image: "Dye/Red_Cabbage.png", tooltipText: "Summer Crop (sold by Pierre starting year 2) OR seeds sold at Traveling Cart", completed: false},
-          { id: "box5-m5-s7", name: "Persimmon", season: [SEASONS.FALL], amount: 1, image: "Dye/Persimmon.png", tooltipText: "Persimmon Trees during Fall", completed: false},
+          { id: "box5-m5-s1", name: "Red Mushroom", season: [SEASONS.SUMMER, SEASONS.FALL, SEASONS.ANY], amount: 1, image: "Dye/Red_Mushroom (1).png", color: "#d85d55", tooltipText: "Foraging in caves on mushroom floors (chance to spawn starting floor 81) OR Secret Woods Foragable (Summer/Fall) OR Mushroom Cave on Farm", completed: false},
+          { id: "box5-m5-s2", name: "Sea Urchin", season: [SEASONS.ANY, SEASONS.SUMMER], amount: 1, image: "Dye/Sea_Urchin.png", color: "#ac86d4", tooltipText: "Any Season | Right of the bridge on the Beach OR Summer | Anywhere on the Beach", completed: false},
+          { id: "box5-m5-s3", name: "Sunflower", season: [SEASONS.SUMMER, SEASONS.FALL], amount: 1, image: "Dye/Sunflower.png", color: "#eac45a", tooltipText: "Summer / Fall crop", completed: false},
+          { id: "box5-m5-s4", name: "Duck Feather", season: [SEASONS.ANY], amount: 1, image: "Dye/Duck_Feather.png", color: "#85c47a", tooltipText: "Happy Ducks", completed: false},
+          { id: "box5-m5-s5", name: "Aquamarine", season: [SEASONS.ANY], amount: 1, image: "Dye/Aquamarine.png", color: "#6fc8c3", tooltipText: "(Gem Nodes / Aquamarine Nodes) after floor 40" },
+          { id: "box5-m5-s6", name: "Red Cabbage", season: [SEASONS.SUMMER], amount: 1, image: "Dye/Red_Cabbage.png", color: "#ac86d4", tooltipText: "Summer Crop (sold by Pierre starting year 2) OR seeds sold at Traveling Cart", completed: false},
+          { id: "box5-m5-s7", name: "Persimmon", season: [SEASONS.FALL], amount: 1, image: "Dye/Persimmon.png", color: "#ee984c", tooltipText: "Persimmon Trees during Fall", completed: false},
         ],
       },
     ],
@@ -551,7 +563,7 @@ const vaultData = [
         title: "G #1",
         required: 1,
         items: [
-          { id: "box6-m1-s1", name: "G", season: [SEASONS.ANY], amount: 2500, image: "Vault/2500_Bundle.png", tooltipText: " ‎ ", completed: false},
+          { id: "box6-m1-s1", name: "G", season: [SEASONS.ANY], amount: 2500, image: "Vault/2500_Bundle.png", color: "#ee984c", tooltipText: " ‎ ", completed: false},
         ],
       },
       {
@@ -559,7 +571,7 @@ const vaultData = [
         title: "G #2",
         required: 1,
         items: [
-          { id: "box6-m2-s1", name: "G", season: [SEASONS.ANY], amount: 5000, image: "Vault/5000_Bundle.png", tooltipText: " ‎ ", completed: false},
+          { id: "box6-m2-s1", name: "G", season: [SEASONS.ANY], amount: 5000, image: "Vault/5000_Bundle.png", color: "#ee984c", tooltipText: " ‎ ", completed: false},
         ],
       },
       {
@@ -567,7 +579,7 @@ const vaultData = [
         title: "G #3",
         required: 1,
         items: [
-          { id: "box6-m3-s1", name: "G", season: [SEASONS.ANY], amount: 10000, image: "Vault/10000_Bundle.png", tooltipText: " ‎ ", completed: false},
+          { id: "box6-m3-s1", name: "G", season: [SEASONS.ANY], amount: 10000, image: "Vault/10000_Bundle.png", color: "#ee984c", tooltipText: " ‎ ", completed: false},
         ],
       },
       {
@@ -575,7 +587,7 @@ const vaultData = [
         title: "G #4",
         required: 1,
         items: [
-          { id: "box6-m4-s1", name: "G", season: [SEASONS.ANY], amount: 25000, image: "Vault/25000_Bundle.png", tooltipText: " ‎ ", completed: false},
+          { id: "box6-m4-s1", name: "G", season: [SEASONS.ANY], amount: 25000, image: "Vault/25000_Bundle.png", color: "#d85d55", tooltipText: " ‎ ", completed: false},
         ],
       },
     ],

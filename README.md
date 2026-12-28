@@ -29,3 +29,7 @@ python -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open [localhost:8000](http://localhost:8000). The local server and the directly opened file have separate browser storage.
+
+## Artwork
+
+Light and dark header landscapes: [Pixel Parallax Backgrounds Lite by Willosuna](https://willosuna.itch.io/pixel-parallax-backgrounds-lite), day/night forest, cropped from the published artwork previews. Free for personal and commercial projects; do not redistribute as an asset pack.
