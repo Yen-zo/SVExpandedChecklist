@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
-[hidden], .minimized .medium-container { display: none; }
+[hidden] { display: none !important; }
+.minimized .medium-container { display: none; }
 body {
   margin: 0 auto;
   padding: 24px min(4vw, 54px) 56px;
@@ -51,6 +52,7 @@ img { image-rendering: pixelated; object-fit: contain; }
 .journal p { font-weight: 600; color: #506547; }
 h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.04em; }
 #progress { margin-top: 10px; font-size: 15px; }
+#mode-status { margin-top: 4px; font-size: 14px; }
 .season-filter, .season-btn, .medium-title, .small-box {
   display: flex;
   align-items: center;
@@ -94,6 +96,7 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
 #box4 { --fill: #9c4435; --accent: #c56f53; --icon: url(Blacksmith/Copper_Bar.png); }
 #box5 { --fill: #764b89; --accent: #a37ab3; --icon: url(Field_Research/Nautilus_Shell.png); }
 #box6 { --fill: #896410; --accent: #c49b37; --icon: url(Vault/2500_Bundle.png); }
+#box7 { --fill: #315f72; --accent: #79b1c4; --icon: url(JojaMart/Prismatic_Shard.png); }
 .box-title {
   display: flex;
   align-items: center;
@@ -310,8 +313,8 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
   font-weight: 600;
   cursor: pointer;
 }
-#compressed { width: 20px; height: 20px; margin: 0; accent-color: #396044; }
-#preferences p:last-child { margin-left: 30px; font-size: 14px; }
+#preferences input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: #396044; flex: 0 0 auto; }
+#preferences label + p { margin-left: 30px; font-size: 14px; }
 @media (max-width: 900px) {
   .journal p:first-child { padding-inline: 32px; }
 
@@ -358,6 +361,11 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
   text-shadow: 0 1px 1px #432600;
   color: #ffc933;
   -webkit-text-stroke: .7px #975616;
+}
+.silver-crop::after {
+  color: #dfe3e8;
+  -webkit-text-stroke: .7px #65717c;
+  text-shadow: 0 1px 1px #343b43;
 }
 
 .room-complete .box-title {

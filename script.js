@@ -39,15 +39,30 @@ const SEASONS = {
   ANY: "Any"
 };
 
-const storageKey = "sve-checklist.items";
+const hardMode = document.getElementById("hard-mode");
+const jojaToggle = document.getElementById("show-joja");
+const jojaRoom = document.getElementById("box7");
+const progressByMode = new Map();
+let storageKey = "sve-checklist.items";
 const progress = document.getElementById("progress");
 let saved = [];
 let canSave = true;
 try {
+  hardMode.checked = localStorage.getItem("sve-checklist.hard-mode") === "true";
+  jojaToggle.checked = localStorage.getItem("sve-checklist.show-joja") === "true";
+} catch {}
+function savePreference(key, value) {
+  try { localStorage.setItem(key, String(value)); } catch {}
+}
+function loadProgress() {
+  storageKey = hardMode.checked ? "sve-checklist.items.hard" : "sve-checklist.items";
+  saved = progressByMode.get(storageKey) || [];
+  if (progressByMode.has(storageKey)) return;
+  canSave = true;
+  try {
   const ids = JSON.parse(localStorage.getItem(storageKey) || "[]");
-  if (Array.isArray(ids)) saved = ids;
-} catch {
-  canSave = false;
+    if (Array.isArray(ids)) saved = ids;
+  } catch { canSave = false; }
 }
 
 function updateProgress() {
@@ -60,14 +75,17 @@ function updateProgress() {
     count.textContent = `${done}/${total}`;
     count.setAttribute("aria-label", complete ? "Room complete" : `${done} of ${total} bundles complete`);
   });
-  const completed = document.querySelectorAll(".medium-box.complete").length;
-  const total = document.querySelectorAll(".medium-box").length;
+  const counted = [...document.querySelectorAll(".medium-box")].filter(card => !card.closest(".big-box").hidden);
+  const completed = counted.filter(card => card.classList.contains("complete")).length;
+  const total = counted.length;
   progress.textContent = `${completed} of ${total} bundles complete` +
     (canSave ? "" : " · Progress won’t be saved");
 }
 
 function setupBundle(bundle) {
   const card = document.getElementById(bundle.id);
+  card.querySelector(".small-container")?.remove();
+  card.hidden = false;
   const title = card.querySelector(".medium-title");
   const count = document.createElement("span");
   title.replaceChildren(bundle.title + " ", count);
@@ -98,15 +116,16 @@ function setupBundle(bundle) {
     label.className = "small-box-label";
     label.textContent = item.name === "G" ? item.amount.toLocaleString("en-US") + "g"
       : item.amount > 1 ? `${item.amount} × ${item.name}` : item.name;
-    if (item.name.startsWith("Gold quality ")) {
+    const qualityMatch = item.name.match(/^(Gold|Silver) quality /);
+    if (qualityMatch) {
       const crop = document.createElement("span");
-      crop.className = "gold-crop";
+      crop.className = qualityMatch[1] === "Silver" ? "gold-crop silver-crop" : "gold-crop";
       crop.append(img);
       button.append(crop);
       const quality = document.createElement("span");
       quality.className = "quality";
-      quality.textContent = "Gold quality ";
-      label.replaceChildren(item.amount + " × ", quality, item.name.slice(quality.textContent.length));
+      quality.textContent = qualityMatch[0];
+      label.replaceChildren(item.amount > 1 ? item.amount + " × " : "", quality, item.name.slice(quality.textContent.length));
       button.setAttribute("aria-label", label.textContent);
     } else {
       button.append(img);
@@ -126,9 +145,10 @@ function setupBundle(bundle) {
       }
       button.setAttribute("aria-pressed", button.classList.toggle("completed"));
       updateCount();
+      saved = Array.from(document.querySelectorAll(".small-box.completed"), el => el.id);
+      progressByMode.set(storageKey, saved);
       try {
-        const checked = document.querySelectorAll(".small-box.completed");
-        localStorage.setItem(storageKey, JSON.stringify(Array.from(checked, el => el.id)));
+        localStorage.setItem(storageKey, JSON.stringify(saved));
         canSave = true;
       } catch {
         canSave = false;
@@ -229,9 +249,6 @@ const craftsRoomData = [
   },
 ];
 
-  
-craftsRoomData[0].bundles.forEach(setupBundle);
-
 // --- End of Crafts Room (BB1) Code ---
 
   
@@ -325,7 +342,7 @@ const pantryData = [
     ]
   }
 ];
-pantryData[0].bundles.forEach(setupBundle);
+
 // --- End of Pantry (BB2) Code ---
 
   
@@ -419,8 +436,6 @@ const fishTankData = [
   },
 ];
 
-
-fishTankData[0].bundles.forEach(setupBundle);
 // --- End of Fish Tank (BB3) Code ---
 
   
@@ -468,12 +483,6 @@ const boilerRoomData = [
   },
 ];
 
-
-  boilerRoomData[0].bundles.forEach(setupBundle);
-
-
-  
-  
 // --- Bulletin Board (BB5) small boxes generation ---
 const bulletinBoardData = [
   {
@@ -546,11 +555,6 @@ const bulletinBoardData = [
   },
 ];
 
-  
-  bulletinBoardData[0].bundles.forEach(setupBundle);
-
-  
-  
   //  ‎ 
 // --- Start of Vault (BB6) Code ---
 const vaultData = [
@@ -594,9 +598,48 @@ const vaultData = [
   },
 ];
 
-   vaultData[0].bundles.forEach(setupBundle);
-  
-
+// SVE official hard-bundle requirements (normal data stays unchanged).
+const hardAmounts = {
+ "box1-m1":3, "box1-m2":[3,3,3,10], "box1-m3":[3,3,3,3,5], "box1-m4":3, "box1-m5":[999,20,499,99], "box1-m6":3,
+ "box2-m1":5, "box2-m2":5, "box2-m3":5, "box2-m4":10, "box2-m5":5, "box2-m6":5,
+ "box3-m1":3, "box3-m2":3, "box3-m3":3, "box3-m4":3, "box3-m5":5, "box3-m6":3,
+ "box4-m1":5, "box4-m2":5, "box4-m3":[199,30,50,50],
+ "box5-m1":[3,10,5,1,1,1,1], "box5-m2":[50,99,5], "box5-m3":[3,10,1,5,3], "box5-m4":1, "box5-m5":3,
+ "box6-m1":5000, "box6-m2":10000, "box6-m3":20000, "box6-m4":50000
+};
+function makeHardBundle(bundle) {
+ const amounts = hardAmounts[bundle.id];
+ const items = bundle.items.map((item,i) => ({...item,amount:Array.isArray(amounts)?amounts[i]:amounts}));
+ let required=bundle.required;
+ switch(bundle.id) {
+ case "box1-m1":
+   items.push({id:"box1-m1-s5",name:"Four Leaf Clover",amount:1,image:"Enchanter/Four_Leaf_Clover.png",color:"#85c47a",season:[SEASONS.SPRING,SEASONS.SUMMER],tooltipText:"Foraging in Forest West OR Secret Woods in Spring/Summer"});
+   required=5; break;
+ case "box2-m5": required=6; break;
+ case "box5-m1":
+   items.splice(3,3,
+   {id:"box5-m1-s4",name:"Mixed Berry Pie",amount:1,image:"Chef/Mixed_Berry_Pie.png",color:"#bd9169",season:[SEASONS.ANY],tooltipText:"Cooking"},
+   {id:"box5-m1-s5",name:"Big Bark Burger",amount:1,image:"Chef/Big_Bark_Burger.png",color:"#ee984c",season:[SEASONS.ANY],tooltipText:"Cooking"},
+   {id:"box5-m1-s6",name:"Glazed Butterfish",amount:1,image:"Chef/Glazed_Butterfish.png",color:"#eac45a",season:[SEASONS.ANY],tooltipText:"Cooking"});
+   break;
+ case "box5-m2":
+   items.push({id:"box5-m2-s4",name:"Grass Starter",amount:30,image:"Fodder/Grass_Starter.png",color:"#85c47a",season:[SEASONS.ANY],tooltipText:"Crafting OR Pierre's General Store"});
+   required=4; break;
+ }
+ return {...bundle,items,required};
+}
+function makeMissingBundle(hard) {
+ return {id:"box7-m1",title:"Missing Bundle",required:6,items:[
+  {id:"box7-m1-s1",name:"Silver quality Wine",amount:hard?2:1,image:"Enchanter/Wine.png",color:"#ac86d4",season:[SEASONS.ANY],tooltipText:"Age Wine in a Cask to silver quality or better"},
+  {id:"box7-m1-s2",name:"Dinosaur Mayonnaise",amount:hard?2:1,image:"JojaMart/Dinosaur_Mayonnaise.png",color:"#85c47a",season:[SEASONS.ANY],tooltipText:"Dinosaur Egg in Mayonnaise Machine"},
+  {id:"box7-m1-s3",name:"Prismatic Shard",amount:hard?2:1,image:"JojaMart/Prismatic_Shard.png",color:"#e087b0",season:[SEASONS.ANY],tooltipText:"Mining OR Omni Geodes"},
+  {id:"box7-m1-s4",name:"Gold quality Ancient Fruit",amount:hard?10:5,image:"JojaMart/Ancient_Fruit.png",color:"#7aa7dc",season:[SEASONS.SPRING,SEASONS.SUMMER,SEASONS.FALL],tooltipText:"Grow Ancient Seeds in Spring, Summer or Fall; gold quality or better"},
+  {id:"box7-m1-s5",name:"Gold quality Void Salmon",amount:hard?2:1,image:"JojaMart/Void_Salmon.png",color:"#ac86d4",season:[SEASONS.ANY],tooltipText:"Fishing in Witch's Swamp; gold quality or better"},
+  {id:"box7-m1-s6",name:"Caviar",amount:hard?2:1,image:"JojaMart/Caviar.png",color:"#bd9169",season:[SEASONS.ANY],tooltipText:"Sturgeon Roe in Preserves Jar"},
+  hard?{id:"box7-m1-s7",name:"Shiny Lunaloo",amount:1,image:"JojaMart/Shiny_Lunaloo.png",color:"#7aa7dc",season:[SEASONS.ANY],tooltipText:"Fishing at Ginger Island OR Fable Reef (5 PM to 2 AM; at least level 8)"}
+  :{id:"box7-m1-s7",name:"Shark",amount:1,image:"JojaMart/Shark.png",color:"#7aa7dc",season:[SEASONS.ANY],tooltipText:"Fishing at Ginger Island OR Fable Reef (any time, any weather)"}
+ ]};
+}
 
 document.querySelectorAll(".big-box").forEach(room => {
   const toggle = document.createElement("button");
@@ -627,8 +670,6 @@ document.querySelectorAll(".big-box").forEach(room => {
     }
   });
 });
-
-updateProgress();
 
 const tooltip = document.createElement("div");
 tooltip.className = "tooltip";
@@ -677,18 +718,42 @@ document.addEventListener("keydown", e => {
 });
 
 const seasons = document.querySelectorAll(".season-btn");
+function applySeasonFilter() {
+  const selected = [...seasons].filter(btn => btn.classList.contains("active"));
+  document.querySelectorAll(".small-box").forEach(item => {
+    const available = item.dataset.seasons.split(" ");
+    item.hidden = selected.length > 0 && !available.includes("Any") && !selected.some(btn => available.includes(btn.dataset.season));
+  });
+  document.querySelectorAll(".medium-box").forEach(card => {
+    card.hidden = !card.querySelector(".small-box:not([hidden])");
+  });
+}
 seasons.forEach(button => {
   button.setAttribute("aria-pressed", "false");
   button.addEventListener("click", () => {
     button.setAttribute("aria-pressed", button.classList.toggle("active"));
-    const selected = [...seasons].filter(btn => btn.classList.contains("active"));
-    document.querySelectorAll(".small-box").forEach(item => {
-      const available = item.dataset.seasons.split(" ");
-      item.hidden = selected.length > 0 && !available.includes("Any") &&
-        !selected.some(btn => available.includes(btn.dataset.season));
-    });
-    document.querySelectorAll(".medium-box").forEach(card => {
-      card.hidden = !card.querySelector(".small-box:not([hidden])");
-    });
+    applySeasonFilter();
   });
 });
+function renderChecklist() {
+  hideSources();
+  loadProgress();
+  document.getElementById("mode-status").hidden = !hardMode.checked;
+  jojaRoom.hidden = !jojaToggle.checked;
+  const bundles = [craftsRoomData, pantryData, fishTankData, boilerRoomData, bulletinBoardData, vaultData].flatMap(room => room[0].bundles);
+  bundles.forEach(bundle => setupBundle(hardMode.checked ? makeHardBundle(bundle) : bundle));
+  setupBundle(makeMissingBundle(hardMode.checked));
+  applySeasonFilter();
+  updateProgress();
+}
+hardMode.addEventListener("change", () => {
+  savePreference("sve-checklist.hard-mode", hardMode.checked);
+  renderChecklist();
+});
+jojaToggle.addEventListener("change", () => {
+  hideSources();
+  jojaRoom.hidden = !jojaToggle.checked;
+  savePreference("sve-checklist.show-joja", jojaToggle.checked);
+  updateProgress();
+});
+renderChecklist();

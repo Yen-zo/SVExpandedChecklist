@@ -35,7 +35,11 @@
     </div>
     <p>Track your Community Center donations in Stardew Valley Expanded. Filter items by season, check off what you’ve donated, and see how many bundles you’ve finished in each room. Your progress stays in this browser.</p>
     <label><input type="checkbox" id="compressed"> Compressed view</label>
-    <p>Show items in small tiles. A gold star means gold quality.</p>
+    <p>Show items in small tiles. Gold and silver stars mark required quality.</p>
+    <label><input type="checkbox" id="hard-mode"> Hard mode</label>
+    <p>Switch bundle difficulty. Each mode keeps its own progress.</p>
+    <label><input type="checkbox" id="show-joja"> Show Abandoned JojaMart</label>
+    <p>Include the optional Missing Bundle at the bottom.</p>
   </aside>
   <button id="theme" aria-label="Switch to dark mode">
     <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
@@ -56,6 +60,7 @@
       <p>Stardew Valley Expanded</p>
       <h1>Bundle Checklist</h1>
       <p id="progress" aria-live="polite"></p>
+      <p id="mode-status" hidden>Viewing hard mode</p>
     </div>
     <div class="season-filter" role="group" aria-label="Filter by season">
       <span>Filter by season</span>
@@ -138,6 +143,13 @@
         <div id="box6-m2" class="medium-box"><h3 class="medium-title"></h3></div>
         <div id="box6-m3" class="medium-box"><h3 class="medium-title"></h3></div>
         <div id="box6-m4" class="medium-box"><h3 class="medium-title"></h3></div>
+      </div>
+    </section>
+
+    <section id="box7" class="big-box" hidden>
+      <h2 class="box-title">Abandoned JojaMart</h2>
+      <div class="medium-container">
+        <div id="box7-m1" class="medium-box"><h3 class="medium-title"></h3></div>
       </div>
     </section>
 
