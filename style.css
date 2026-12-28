@@ -872,6 +872,7 @@ header {
   padding: 24px 28px 0;
   display: block;
   min-width: 0;
+  text-align: center;
 }
 
 .journal-copy>p:first-child {
@@ -909,6 +910,7 @@ h1 {
   display: block;
   height: 6px;
   width: min(100%, 310px);
+  margin-inline: auto;
   border: 0;
   border-radius: 0;
   background: var(--item-line);
