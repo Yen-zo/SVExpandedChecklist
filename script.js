@@ -44,7 +44,11 @@ function updateProgress() {
   document.querySelectorAll(".big-box").forEach(room => {
     const done = room.querySelectorAll(".medium-box.complete").length;
     const total = room.querySelectorAll(".medium-box").length;
-    room.querySelector(".box-title span").textContent = ` ${done}/${total}`;
+    const complete = done === total;
+    room.classList.toggle("room-complete", complete);
+    const count = room.querySelector(".box-title span");
+    count.textContent = `${done}/${total}`;
+    count.setAttribute("aria-label", complete ? "Room complete" : `${done} of ${total} bundles complete`);
   });
   const completed = document.querySelectorAll(".medium-box.complete").length;
   const total = document.querySelectorAll(".medium-box").length;
@@ -579,15 +583,30 @@ const vaultData = [
 document.querySelectorAll(".big-box").forEach(room => {
   const toggle = document.createElement("button");
   toggle.className = "minimize-button";
-  toggle.textContent = "−";
+  const key = `sve-checklist.minimized.${room.id}`;
   toggle.setAttribute("aria-label", room.querySelector(".box-title").textContent);
-  toggle.setAttribute("aria-expanded", "true");
   room.querySelector(".box-title").append(document.createElement("span"));
   room.append(toggle);
-  toggle.addEventListener("click", () => {
-    const closed = room.classList.toggle("minimized");
+
+  function setMinimized(closed) {
+    room.classList.toggle("minimized", closed);
     toggle.textContent = closed ? "+" : "−";
     toggle.setAttribute("aria-expanded", !closed);
+  }
+
+  try {
+    setMinimized(localStorage.getItem(key) === "true");
+  } catch {
+    setMinimized(false);
+  }
+  toggle.addEventListener("click", () => {
+    const closed = !room.classList.contains("minimized");
+    setMinimized(closed);
+    try {
+      localStorage.setItem(key, closed);
+    } catch {
+      // Room controls still work when browser storage is disabled.
+    }
   });
 });
 
