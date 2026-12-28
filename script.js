@@ -66,7 +66,13 @@ function setupBundle(bundle) {
     if (item.name !== "G" && item.tooltipText) {
       button.setAttribute("aria-description", item.tooltipText);
     }
-    button.addEventListener("click", () => {
+    let lastPointerClick = -Infinity;
+    button.addEventListener("click", event => {
+      // Ignore rapid duplicate pointer clicks on this item, keeping keyboard activation immediate.
+      if (event.detail > 0) {
+        if (event.timeStamp - lastPointerClick < 150) return;
+        lastPointerClick = event.timeStamp;
+      }
       button.setAttribute("aria-pressed", button.classList.toggle("completed"));
       updateCount();
       try {
