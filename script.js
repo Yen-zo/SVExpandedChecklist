@@ -88,13 +88,19 @@ function setupBundle(bundle) {
     label.textContent = item.name === "G" ? item.amount.toLocaleString("en-US") + "g"
       : item.amount > 1 ? `${item.amount} × ${item.name}` : item.name;
     if (item.name.startsWith("Gold quality ")) {
+      const crop = document.createElement("span");
+      crop.className = "gold-crop";
+      crop.append(img);
+      button.append(crop);
       const quality = document.createElement("span");
       quality.className = "quality";
       quality.textContent = "Gold quality ";
       label.replaceChildren(item.amount + " × ", quality, item.name.slice(quality.textContent.length));
       button.setAttribute("aria-label", label.textContent);
+    } else {
+      button.append(img);
     }
-    button.append(img, label);
+    button.append(label);
     items.append(button);
 
     if (item.name !== "G" && item.tooltipText) {

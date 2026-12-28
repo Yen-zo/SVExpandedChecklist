@@ -72,12 +72,12 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
   box-shadow: inset 0 0 0 2px #67815d;
 }
 .big-box { position: relative; margin-top: 22px; }
-#box1 { --accent: #809857; --icon: url(Spring_Foraging/Daffodil.png); }
-#box2 { --accent: #c88745; --icon: url(Spring_Crops/Parsnip.png); }
-#box3 { --accent: #5298bd; --icon: url(River_Fish/Sunfish.png); }
-#box4 { --accent: #c56f53; --icon: url(Blacksmith/Copper_Bar.png); }
-#box5 { --accent: #a37ab3; --icon: url(Field_Research/Nautilus_Shell.png); }
-#box6 { --accent: #c49b37; --icon: url(Vault/2500_Bundle.png); }
+#box1 { --fill: #285b40; --accent: #809857; --icon: url(Spring_Foraging/Daffodil.png); }
+#box2 { --fill: #a44e12; --accent: #c88745; --icon: url(Spring_Crops/Parsnip.png); }
+#box3 { --fill: #21678e; --accent: #5298bd; --icon: url(River_Fish/Sunfish.png); }
+#box4 { --fill: #9c4435; --accent: #c56f53; --icon: url(Blacksmith/Copper_Bar.png); }
+#box5 { --fill: #764b89; --accent: #a37ab3; --icon: url(Field_Research/Nautilus_Shell.png); }
+#box6 { --fill: #896410; --accent: #c49b37; --icon: url(Vault/2500_Bundle.png); }
 .box-title {
   display: flex;
   align-items: center;
@@ -321,21 +321,23 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
   line-height: 14px;
 }
 .compressed .quality { font-size: 0; }
-.compressed .quality::before {
+.gold-crop { position: relative; display: flex; }
+.gold-crop::after {
   content: "★";
   position: absolute;
-  top: 3px;
-  left: 5px;
-  font-size: 17px;
+  bottom: -3px;
+  right: -3px;
+  font: 17px/1 system-ui;
+  text-shadow: 0 1px 1px #432600;
   color: #ffc933;
   -webkit-text-stroke: .7px #975616;
 }
 
 .room-complete .box-title {
-  background: #285b40;
-  border-color: #78b789;
+  background: var(--fill);
+  border-color: var(--accent);
   color: #fffdf0;
-  box-shadow: inset 0 0 0 2px #285b40, inset 0 0 0 3px #78b789;
+  box-shadow: inset 0 0 0 2px var(--fill), inset 0 0 0 3px var(--accent);
 }
 .room-complete .box-title span { color: #fffdf0; }
 .room-complete .box-title span::before {
@@ -345,8 +347,8 @@ h1 { font-size: clamp(38px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.0
   width: 22px;
   height: 22px;
   margin-right: 6px;
-  background: #e6f6c7;
-  color: #235038;
+  background: #fffdf0;
+  color: var(--fill);
   border-radius: 50%;
   font-weight: 900;
 }
