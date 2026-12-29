@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 - V2
+
+- Added vanilla Community Center, vanilla Perfection, and remixed bundle checklists, each with independent progress and shareable URLs.
+- Added season-aware suggestions, Next Up navigation with a brief highlight, and item, bundle, and room reward tooltips linked to the appropriate wiki.
+- Refined the layout, bundle colors, icons, Quick Guide, and settings.
+- Added copy-and-paste progress backups, import previews, and confirmed deletion for individual or all modes.
+- Updated documentation and screenshots.
+
 ## 2026-12-28 - Visual refresh
 
 - Updated the website theme and refined layout, spacing, and controls.

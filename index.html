@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bundle Checklist &middot; Stardew Valley Expanded</title>
-  <link rel="stylesheet" href="style.css?v=header-centered-20261228">
+  <link rel="icon" type="image/png" href="Spring_Crops/Parsnip.png">
+  <link rel="stylesheet" href="style.css?v=data-transfer-20261229">
   <script>
     if (location.hostname === "yen-zo.github.io" && location.pathname.startsWith("/SVExpandedChecklist/")) {
       const analytics = document.createElement("script");
@@ -45,21 +46,45 @@
         <button id="close-settings" type="button" aria-label="Close settings">&times;</button>
       </div>
       <p>Progress is saved in this browser.</p>
-      <label><input type="checkbox" id="compressed"> Compressed view</label>
-      <p>Compact item tiles with quality badges.</p>
-      <label><input type="checkbox" id="hard-mode"> Hard mode</label>
-      <p>Separate progress from normal mode.</p>
-      <label><input type="checkbox" id="show-joja"> Show Abandoned JojaMart</label>
-      <p>Add the optional Missing Bundle.</p>
+      <div id="bundle-settings">
+        <label><input type="checkbox" id="compressed"> Compressed view</label>
+        <p>Compact item tiles with quality badges.</p>
+        <label><input type="checkbox" id="show-joja"> Show Abandoned JojaMart</label>
+        <p>Add the optional Missing Bundle.</p>
+      </div>
+      <section class="data-settings" aria-labelledby="transfer-title">
+        <h3 id="transfer-title">Data Transfer</h3>
+        <label class="data-select" for="transfer-checklist">Choose a checklist
+          <select id="transfer-checklist" aria-label="Checklist to transfer"></select>
+        </label>
+        <div class="data-actions">
+          <button type="button" data-backup-action="import">Import Data</button>
+          <button type="button" data-backup-action="export">Export Data</button>
+        </div>
+        <div class="data-actions data-all">
+          <button type="button" data-backup-action="import" data-scope="all">Import Every Checklist</button>
+          <button type="button" data-backup-action="export" data-scope="all">Export Every Checklist</button>
+        </div>
+      </section>
+      <section class="data-settings" aria-labelledby="delete-title">
+        <h3 id="delete-title">Data Deletion</h3>
+        <label class="data-select" for="delete-checklist">Choose a checklist
+          <select id="delete-checklist" aria-label="Checklist to delete"></select>
+        </label>
+        <div class="data-actions data-delete">
+          <button type="button" data-backup-action="delete">Delete Data</button>
+          <button type="button" data-backup-action="delete" data-scope="all">Delete Every Checklist</button>
+        </div>
+      </section>
     </aside>
   </div>
   <script src="theme.js?v=visual-refresh-20261228"></script>
 
+  <div class="checklist-layout">
   <header>
     <div class="journal">
       <div class="journal-copy">
-        <p>Stardew Valley Expanded</p>
-        <h1>Bundle Checklist</h1>
+        <h1 id="checklist-title">Bundle Checklist</h1>
         <p id="progress" aria-live="polite"></p>
         <progress id="bundle-progress" value="0" max="30" aria-label="Bundles completed"></progress>
         <p id="mode-status" hidden>Viewing hard mode</p>
@@ -75,8 +100,38 @@
     </div>
   </header>
 
+
+  <aside class="guide-anchor" aria-label="Checklist tools">
+    <section class="mode-panel">
+        <label class="mode-picker" for="checklist-mode">
+          <span>Checklist mode</span>
+          <select id="checklist-mode">
+            <option value="vanilla">Stardew Valley (Vanilla)</option>
+            <option value="remixed">Vanilla (Remixed)</option>
+            <option value="expanded" selected>Stardew Valley Expanded</option>
+            <option value="expanded-hard">Expanded (Hard)</option>
+            <option value="perfection">Vanilla Perfection</option>
+          </select>
+        </label>
+    </section>
+    <section class="quick-guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">Quick Guide</h2>
+      <p class="guide-hint">Hover over icons for details. Click an icon to open its wiki page.</p>
+      <ul>
+        <li><img src="Spring_Crops/Parsnip.png" alt=""><div><strong>Item</strong><span>Where to find it</span></div></li>
+        <li class="guide-bundle-only"><img src="BundleIcons/green.png" alt=""><div><strong>Bundle</strong><span>Bundle reward</span></div></li>
+        <li class="guide-bundle-only"><img src="Spring_Foraging/Daffodil.png" alt=""><div><strong>Room</strong><span>Room reward</span></div></li>
+      </ul>
+    </section>
+    <section class="next-up" aria-labelledby="next-up-title">
+      <h2 id="next-up-title">Next Up</h2>
+      <p id="next-up-description">Closest to completion</p>
+      <div id="next-up-list"></div>
+    </section>
+  </aside>
+
   <!-- MAIN CONTENT -->
-  <main>
+  <main id="bundle-checklist">
 
     <!-- BOX 1 -->
     <section id="box1" class="big-box">
@@ -159,10 +214,44 @@
 
   </main>
 
+  <section id="perfection-checklist" aria-label="Perfection requirements" hidden>
+    <div class="perfection-tools">
+      <label for="perfection-search">Find an item <input id="perfection-search" type="search" placeholder="Search all categories"></label>
+      <label class="remaining-filter"><input id="perfection-remaining" type="checkbox"> Only unfinished</label>
+    </div>
+    <div id="perfection-categories"></div>
+    <p id="perfection-empty" hidden>No matching requirements.</p>
+    <p class="perfection-note">Based on Stardew Valley 1.6's <a href="https://stardewvalleywiki.com/Perfection" target="_blank" rel="noopener">Perfection tracker</a>. Earned progress only; purchased perfection waivers are excluded.</p>
+  </section>
+
+  </div>
+
   <p id="junimo-secret" hidden>Congratulations!<br>You unlocked Junimo spectator mode.</p>
 
-  <!-- SCRIPT -->
-  <script src="script.js?v=visual-refresh-20261228" defer></script>
 
+  <dialog id="backup-dialog" class="backup-dialog" aria-labelledby="backup-title">
+    <div class="backup-header"><h2 id="backup-title">Checklist Data</h2><button type="button" id="backup-close" aria-label="Close data dialog">&times;</button></div>
+    <p id="backup-description"></p>
+    <div id="backup-preview" class="backup-preview" aria-live="polite"></div>
+    <label id="backup-input-label" for="backup-input">Backup data</label>
+    <textarea id="backup-input" spellcheck="false" rows="5" placeholder="Paste your exported backup here"></textarea>
+    <p id="backup-message" class="backup-message" role="status"></p>
+    <div class="backup-buttons">
+      <button type="button" id="backup-cancel">Cancel</button>
+      <button type="button" id="backup-confirm">Copy to clipboard</button>
+    </div>
+  </dialog>
+
+  <!-- SCRIPT -->
+  <script src="vanilla-data.js" defer></script>
+  <script src="bundle-rewards.js" defer></script>
+  <script src="remixed-data.js?v=20261229" defer></script>
+  <script src="perfection-data.js" defer></script>
+  <script src="perfection-info.js" defer></script>
+  <script src="perfection.js?v=remixed-verified-20261229" defer></script>
+  <script src="remixed.js?v=20261229" defer></script>
+  <script src="script.js?v=next-up-highlight-20261229" defer></script>
+
+  <script src="checklist-backup.js?v=20261229" defer></script>
 </body>
 </html>

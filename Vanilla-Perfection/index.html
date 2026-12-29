@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanilla Perfection Checklist</title>
+<script>
+  const target = new URL("../index.html", location.href);
+  target.search = location.search;
+  target.searchParams.set("mode", "perfection");
+  target.hash = location.hash;
+  location.replace(target);
+</script>
+</head>
+<body><a href="../index.html?mode=perfection">Open Vanilla Perfection Checklist</a></body>
+</html>

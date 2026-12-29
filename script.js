@@ -39,7 +39,39 @@ const SEASONS = {
   ANY: "Any"
 };
 
-const hardMode = document.getElementById("hard-mode");
+const checklistMode = document.getElementById("checklist-mode");
+const modePaths = {
+  vanilla: "Vanilla-Checklist",
+  remixed: "Remixed-Checklist",
+  expanded: "Expanded-Checklist",
+  "expanded-hard": "Expanded-Hard-Checklist",
+  perfection: "Vanilla-Perfection"
+};
+const appRoot = new URL(".", document.currentScript.src);
+// Keep every image, stylesheet and link rooted at the same directory after navigation.
+const assetBase = document.createElement("base");
+assetBase.href = appRoot.href;
+document.head.prepend(assetBase);
+function modeFromUrl() {
+  const url = new URL(location.href);
+  const queryMode = url.searchParams.get("mode");
+  if (Object.hasOwn(modePaths, queryMode)) return queryMode;
+  const segment = url.pathname.split("/").filter(Boolean).at(-1);
+  return Object.keys(modePaths).find(mode => modePaths[mode] === segment);
+}
+function syncModeUrl(replace = false) {
+  const url = new URL(location.href);
+  if (location.protocol === "file:") {
+    url.searchParams.set("mode", checklistMode.value);
+  } else {
+    url.pathname = new URL(modePaths[checklistMode.value] + "/", appRoot).pathname;
+    url.searchParams.delete("mode");
+  }
+  if (url.href !== location.href) {
+    try { history[replace ? "replaceState" : "pushState"](null, "", url); }
+    catch { /* File previews can restrict history changes. */ }
+  }
+}
 const jojaToggle = document.getElementById("show-joja");
 const jojaRoom = document.getElementById("box7");
 const progressByMode = new Map();
@@ -48,14 +80,21 @@ const progress = document.getElementById("progress");
 let saved = [];
 let canSave = true;
 try {
-  hardMode.checked = localStorage.getItem("sve-checklist.hard-mode") === "true";
+  const mode = localStorage.getItem("sve-checklist.mode");
+  if ([...checklistMode.options].some(option => option.value === mode)) {
+    checklistMode.value = mode;
+  } else if (localStorage.getItem("sve-checklist.hard-mode") === "true") {
+    checklistMode.value = "expanded-hard";
+  }
   jojaToggle.checked = localStorage.getItem("sve-checklist.show-joja") === "true";
 } catch {}
 function savePreference(key, value) {
   try { localStorage.setItem(key, String(value)); } catch {}
 }
+const linkedMode = modeFromUrl();
+if (linkedMode) checklistMode.value = linkedMode;
 function loadProgress() {
-  storageKey = hardMode.checked ? "sve-checklist.items.hard" : "sve-checklist.items";
+  storageKey = checklistMode.value === "remixed" ? "sve-checklist.items.remixed" : checklistMode.value === "vanilla" ? "sve-checklist.items.vanilla" : checklistMode.value === "expanded-hard" ? "sve-checklist.items.hard" : "sve-checklist.items";
   saved = progressByMode.get(storageKey) || [];
   if (progressByMode.has(storageKey)) return;
   canSave = true;
@@ -81,17 +120,89 @@ function updateProgress() {
   const meter = document.getElementById("bundle-progress");
   meter.max = total || 1;
   meter.value = completed;
-  progress.textContent = `${completed} of ${total} bundles complete` +
+  const unmatched = checklistMode.value==="remixed" ? counted.filter(card=>card.dataset.unmatched==="true").length : 0;
+  progress.textContent = `${completed} of ${total} bundles complete` + (unmatched ? " · "+unmatched+" to match" : "") +
     (canSave ? "" : " · Progress won’t be saved");
+  updateNextUp();
 }
 
+const vanillaWiki = "https://stardewvalleywiki.com/";
+const expandedWiki = "https://stardewvalleyexpanded.wiki.gg/wiki/";
+const roomSections = ["Crafts_Room","Pantry","Fish_Tank","Boiler_Room","Bulletin_Board","Vault","Abandoned_JojaMart"];
+const bundleSections = [
+ ["Spring_Foraging","Summer_Foraging","Fall_Foraging","Winter_Foraging","Construction","Exotic_Foraging"],
+ ["Spring_Crops","Summer_Crops","Fall_Crops","Quality_Crops","Animal","Artisan"],
+ ["River_Fish","Lake_Fish","Ocean_Fish","Night_Fishing","Crab_Pot","Specialty_Fish"],
+ ["Blacksmith's","Geologist's","Adventurer's"],
+ ["Chef's","Fodder","Enchanter's","Field_Research","Dye"]
+];
+const expandedItems = new Set("Red Baneberry|Mushroom Colony|Bearberry|Fir Wax|Birch Water|Poison Mushroom|Cucumber|Butternut Squash|Sweet Potato|Butter|Nectarine|Pear|Minnow|Goldfish|Starfish|Frog|Tadpole|King Salmon|Butterfish|Candy|Four Leaf Clover|Amber|Persimmon|Shark|Shiny Lunaloo|Mixed Berry Pie|Big Bark Burger|Glazed Butterfish".split("|"));
+function wikiSlug(name) { return encodeURIComponent(name.replaceAll(" ", "_")); }
+function bundleWikiUrl(mode,id) {
+ const [,r,b] = id.match(/^box(\d+)-m(\d+)$/).map(Number);
+ const vanilla = mode === "vanilla" || mode === "remixed";
+ // Expanded normal wiki omits individual Animal and Artisan headings.
+ if (mode==="expanded" && r===2 && b>=5) return expandedWiki+"Bundles#Pantry";
+ let section = r === 6 ? (vanilla ? "g"+[2500,5000,10000,25000][b-1]+"_Bundle" : "Bundle_"+b)
+  : r === 7 ? (vanilla ? "The_Missing_Bundle" : "Missing_Bundle")
+  : bundleSections[r-1][b-1]+"_Bundle";
+ if(vanilla) section=section.replaceAll("'","");
+ return (vanilla ? vanillaWiki+(mode==="remixed" && r!==7 ? "Remixed_Bundles" : "Bundles") : expandedWiki+(mode==="expanded-hard"?"Hard_Bundles":"Bundles"))+"#"+wikiSlug(section);
+}
+function cleanWikiName(name) {
+ name=name.replace(/^(Gold|Silver) quality /i,"").replace(/ \((white|brown|any)\)$/i,"");
+ const aliases={"Bat Wings":"Bat Wing","Jelly":"Jellies and Pickles","Pickles":"Jellies and Pickles",
+  "Wild Seeds (Sp)":"Spring Seeds","Wild Seeds (Su)":"Summer Seeds","Wild Seeds (Fa)":"Fall Seeds","Wild Seeds (Wi)":"Winter Seeds"};
+ return aliases[name] || name;
+}
+function itemWikiUrl(mode,bundle,name) {
+ const clean=cleanWikiName(name);
+ if(clean==="G") return bundleWikiUrl(mode,bundle);
+ return (mode!=="vanilla" && mode!=="remixed" && expandedItems.has(clean) ? expandedWiki : vanillaWiki)+wikiSlug(clean);
+}
+function perfectionWikiUrl(category,name) {
+ if(category.id==="stardrops") return vanillaWiki+"Stardrop#Locations";
+ if(["monsters","walnuts"].includes(category.id)) return vanillaWiki+category.source;
+ if(category.id==="friends") name=name.replace(/ \(.*? hearts?\)$/i,"");
+ if(category.id==="craft" && /^Transmute/.test(name)) return vanillaWiki+category.source;
+ return vanillaWiki+wikiSlug(cleanWikiName(name));
+}
+function wikiIcon(node,url,title) {
+ const link=document.createElement("a");
+ link.className="wiki-icon-link";
+ link.href=url; link.target="_blank"; link.rel="noopener noreferrer";
+ link.setAttribute("aria-label","Open "+title+" on wiki (new tab)");
+ if(node.dataset.tooltipTitle) link.dataset.tooltipTitle=node.dataset.tooltipTitle;
+ if(node.dataset.wikiSource) link.dataset.wikiSource=node.dataset.wikiSource;
+ if(node.hasAttribute("aria-description")) link.setAttribute("aria-description",node.getAttribute("aria-description"));
+ node.removeAttribute("tabindex");
+ link.append(node);
+ link.addEventListener("click",event=>{event.stopPropagation();hideSources();});
+ return link;
+}
 function setupBundle(bundle) {
   const card = document.getElementById(bundle.id);
+  delete card.dataset.unmatched;
+  card.dataset.required = bundle.required;
+  card.dataset.bundleName = bundle.title;
   card.querySelector(".small-container")?.remove();
   card.hidden = false;
   const title = card.querySelector(".medium-title");
   const count = document.createElement("span");
-  title.replaceChildren(bundle.title + " ", count);
+  const [color, reward, hardReward, hardColor] = bundle.rewardOverride || bundleRewards[bundle.id];
+  const hard = checklistMode.value === "expanded-hard";
+  const variant = hard && hardColor ? hardColor : color;
+  title.dataset.bundleColor = variant;
+  const emblem = document.createElement("img");
+  emblem.className = "bundle-reward-icon";
+  emblem.src = new URL("BundleIcons/" + variant + ".png", appRoot).href;
+  emblem.alt = "Bundle reward";
+  emblem.tabIndex = 0;
+  emblem.dataset.tooltipTitle = bundle.title + " reward";
+  emblem.setAttribute("aria-description", hard ? hardReward : reward);
+  emblem.dataset.wikiSource = checklistMode.value === "remixed" ? "Stardew Valley Wiki / installed Remixed data" : checklistMode.value === "vanilla" ? "Stardew Valley Wiki: Bundles" : (bundle.id === "box3-m3" && !hard ? "Installed SVE bundle data (wiki differs)" : !hard && ["box2-m5","box2-m6"].includes(bundle.id) ? "Installed SVE bundle data (wiki: Pantry)" : "Stardew Valley Expanded Wiki / mod data");
+  count.className = "bundle-count";
+  title.replaceChildren(wikiIcon(emblem, bundle.wikiUrl || bundleWikiUrl(checklistMode.value,bundle.id),bundle.title+" reward"), document.createTextNode(bundle.title), count);
   const items = document.createElement("div");
   items.className = "small-container";
   card.append(items);
@@ -103,19 +214,22 @@ function setupBundle(bundle) {
   }
 
   for (const item of bundle.items) {
-    const button = document.createElement("button");
+    const button = document.createElement("div");
     button.className = "small-box";
     button.id = item.id;
     button.dataset.seasons = item.season.join(" ");
     button.style.setProperty("--item-color", item.color || "#aab0ba");
     button.classList.toggle("completed", saved.includes(item.id));
-    button.setAttribute("aria-pressed", saved.includes(item.id));
+    const itemUrl = itemWikiUrl(checklistMode.value,bundle.id,item.name);
+    button.dataset.tooltipTitle = item.name === "G" ? item.amount.toLocaleString("en-US")+"g" : item.name;
 
     const img = document.createElement("img");
-    img.src = item.image;
+    if (item.image) img.src = item.image;
     img.alt = "";
     img.className = "small-box-img";
-    const label = document.createElement("span");
+    const label = document.createElement("button");
+    label.type = "button";
+    label.setAttribute("aria-pressed", saved.includes(item.id));
     label.className = "small-box-label";
     label.textContent = item.name === "G" ? item.amount.toLocaleString("en-US") + "g"
       : item.amount > 1 ? `${item.amount} × ${item.name}` : item.name;
@@ -123,21 +237,22 @@ function setupBundle(bundle) {
     if (qualityMatch) {
       const crop = document.createElement("span");
       crop.className = qualityMatch[1] === "Silver" ? "gold-crop silver-crop" : "gold-crop";
-      crop.append(img);
-      button.append(crop);
+      if (item.image) { crop.append(img); button.append(wikiIcon(crop,itemUrl,item.name)); }
       const quality = document.createElement("span");
       quality.className = "quality";
       quality.textContent = qualityMatch[0];
       label.replaceChildren(item.amount > 1 ? item.amount + " × " : "", quality, item.name.slice(quality.textContent.length));
-      button.setAttribute("aria-label", label.textContent);
+      label.setAttribute("aria-label", label.textContent);
     } else {
-      button.append(img);
+      if (item.image) button.append(wikiIcon(img,itemUrl,item.name));
     }
     button.append(label);
     items.append(button);
 
-    if (item.name !== "G" && item.tooltipText) {
-      button.setAttribute("aria-description", item.tooltipText);
+    if (item.tooltipText || item.name === "G") {
+      button.setAttribute("aria-description", item.tooltipText || "Donate the listed amount of gold to finish this bundle.");
+      label.setAttribute("aria-description",button.getAttribute("aria-description"));
+      button.dataset.wikiSource = ["vanilla","remixed"].includes(checklistMode.value) ? "Stardew Valley Wiki" : itemUrl.startsWith(expandedWiki) ? "Stardew Valley Expanded Wiki" : "Stardew Valley Wiki / Expanded bundle data";
     }
     let lastPointerClick = -Infinity;
     button.addEventListener("click", event => {
@@ -146,9 +261,13 @@ function setupBundle(bundle) {
         if (event.timeStamp - lastPointerClick < 150) return;
         lastPointerClick = event.timeStamp;
       }
-      button.setAttribute("aria-pressed", button.classList.toggle("completed"));
+      label.setAttribute("aria-pressed", button.classList.toggle("completed"));
       updateCount();
-      saved = Array.from(document.querySelectorAll(".small-box.completed"), el => el.id);
+      if (checklistMode.value==="remixed") {
+        const next=new Set(saved);
+        if (button.classList.contains("completed")) next.add(item.id); else next.delete(item.id);
+        saved=[...next];
+      } else saved = Array.from(document.querySelectorAll(".small-box.completed"), el => el.id);
       progressByMode.set(storageKey, saved);
       try {
         localStorage.setItem(storageKey, JSON.stringify(saved));
@@ -649,7 +768,18 @@ document.querySelectorAll(".big-box").forEach(room => {
   toggle.className = "minimize-button";
   const key = `sve-checklist.minimized.${room.id}`;
   toggle.setAttribute("aria-label", room.querySelector(".box-title").textContent);
-  room.querySelector(".box-title").append(document.createElement("span"));
+  const header = room.querySelector(".box-title");
+  const [iconPath, reward] = roomRewards[room.id];
+  const icon = document.createElement("img");
+  icon.className = "room-reward-icon";
+  icon.src = new URL(iconPath, appRoot).href;
+  icon.alt = "Room reward";
+  icon.tabIndex = 0;
+  icon.dataset.tooltipTitle = header.textContent + " reward";
+  icon.setAttribute("aria-description", reward);
+  icon.dataset.wikiSource = "Stardew Valley Wiki: room rewards";
+  header.prepend(wikiIcon(icon,vanillaWiki+"Bundles#"+roomSections[Number(room.id.slice(3))-1],header.textContent+" reward"));
+  header.append(document.createElement("span"));
   room.append(toggle);
 
   function setMinimized(closed) {
@@ -663,7 +793,7 @@ document.querySelectorAll(".big-box").forEach(room => {
   } catch {
     setMinimized(false);
   }
-  toggle.addEventListener("click", () => {
+  function toggleRoom() {
     const closed = !room.classList.contains("minimized");
     setMinimized(closed);
     try {
@@ -671,7 +801,9 @@ document.querySelectorAll(".big-box").forEach(room => {
     } catch {
       // Room controls still work when browser storage is disabled.
     }
-  });
+  }
+  toggle.addEventListener("click", toggleRoom);
+  header.addEventListener("click", toggleRoom);
 });
 
 const tooltip = document.createElement("div");
@@ -679,13 +811,41 @@ tooltip.className = "tooltip";
 tooltip.setAttribute("aria-hidden", "true");
 document.body.append(tooltip);
 
-function showSources(event) {
-  const item = event.target.closest(".small-box");
-  const sources = item?.getAttribute("aria-description");
+
+const infoIcons = ".wiki-icon-link";
+let activeInfoIcon = null;
+
+function iconTarget(target) {
+  return target?.closest?.(infoIcons) || null;
+}
+
+function placeTooltip(anchor, event) {
+  const rect = anchor.getBoundingClientRect();
+  const mouseX = event ? Math.max(0, Math.min(rect.width, event.clientX - rect.left)) : 0;
+  const mouseY = event ? Math.max(0, Math.min(rect.height, event.clientY - rect.top)) : 0;
+  const x = rect.left + mouseX * .65;
+  const below = rect.bottom + 7 + mouseY * .3;
+  const y = below + tooltip.offsetHeight < innerHeight - 8
+    ? below : rect.top - tooltip.offsetHeight - 7 - (rect.height - mouseY) * .3;
+  tooltip.style.left = Math.max(8, Math.min(x, innerWidth - tooltip.offsetWidth - 8)) + "px";
+  tooltip.style.top = Math.max(8, Math.min(y, innerHeight - tooltip.offsetHeight - 8)) + "px";
+}
+
+function showSources(event, keyboard = false) {
+  const anchor = keyboard
+    ? event.target.closest(".wiki-icon-link, .small-box, .perfection-entry")
+    : iconTarget(event.target);
+  if (!anchor) return;
+  const item = anchor.closest(".small-box, .perfection-entry") || anchor;
+  const sources = item.getAttribute("aria-description");
   if (!sources) return;
+  activeInfoIcon = anchor;
+  const colors = getComputedStyle(item);
+  const accent = ["--item-color", "--bundle-accent", "--accent"].map(name => colors.getPropertyValue(name).trim()).find(Boolean);
+  tooltip.style.setProperty("--tooltip-accent", accent || "#809857");
   const heading = document.createElement("div");
   heading.className = "tooltip-header";
-  heading.textContent = item.textContent;
+  heading.textContent = item.dataset.tooltipTitle || item.textContent;
   const list = document.createElement("ul");
   list.className = "tooltip-list";
   for (const source of sources.split(" OR ")) {
@@ -694,42 +854,58 @@ function showSources(event) {
     list.append(li);
   }
   tooltip.replaceChildren(heading, list);
+  if (item.dataset.wikiSource) {
+    const citation = document.createElement("div");
+    citation.className = "tooltip-source";
+    citation.textContent = "Source: " + item.dataset.wikiSource;
+    tooltip.append(citation);
+  }
   tooltip.style.display = "block";
-  const rect = item.getBoundingClientRect();
-  const x = Math.min(rect.left, innerWidth - tooltip.offsetWidth - 8);
-  const y = rect.bottom + 6 + tooltip.offsetHeight < innerHeight
-    ? rect.bottom + 6 : rect.top - tooltip.offsetHeight - 6;
-  tooltip.style.left = Math.max(8, x) + "px";
-  tooltip.style.top = Math.max(8, y) + "px";
+  placeTooltip(anchor, keyboard ? null : event);
 }
 
 function hideSources() {
+  activeInfoIcon = null;
   tooltip.style.display = "none";
 }
 
 document.addEventListener("pointerover", e => {
-  if (e.pointerType === "mouse") showSources(e);
+  if (e.pointerType !== "mouse") return;
+  const icon = iconTarget(e.target);
+  if (icon && icon !== activeInfoIcon) showSources(e);
 });
-document.addEventListener("pointerout", hideSources);
+document.addEventListener("pointermove", e => {
+  if (e.pointerType === "mouse" && activeInfoIcon && iconTarget(e.target) === activeInfoIcon) placeTooltip(activeInfoIcon, e);
+});
+document.addEventListener("pointerout", e => {
+  if (iconTarget(e.target) && iconTarget(e.target) !== iconTarget(e.relatedTarget)) hideSources();
+});
 document.addEventListener("focusin", e => {
-  if (e.target.matches(":focus-visible")) showSources(e);
+  if (e.target.matches(":focus-visible")) showSources(e, true);
 });
 document.addEventListener("focusout", hideSources);
 document.addEventListener("scroll", hideSources);
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") hideSources();
 });
+document.addEventListener("click", e => {
+  if (e.pointerType !== "touch") return;
+  hideSources();
+}, true);
 
 const seasons = document.querySelectorAll(".season-btn");
 function applySeasonFilter() {
+  hideSources();
+  if (checklistMode.value === "perfection") { filterPerfection(); return; }
   const selected = [...seasons].filter(btn => btn.classList.contains("active"));
   document.querySelectorAll(".small-box").forEach(item => {
     const available = item.dataset.seasons.split(" ");
     item.hidden = selected.length > 0 && !available.includes("Any") && !selected.some(btn => available.includes(btn.dataset.season));
   });
   document.querySelectorAll(".medium-box").forEach(card => {
-    card.hidden = !card.querySelector(".small-box:not([hidden])");
+    card.hidden = card.dataset.unmatched !== "true" && !card.querySelector(".small-box:not([hidden])");
   });
+  updateNextUp();
 }
 seasons.forEach(button => {
   button.setAttribute("aria-pressed", "false");
@@ -738,20 +914,110 @@ seasons.forEach(button => {
     applySeasonFilter();
   });
 });
+
+let nextUpHighlight;
+function updateNextUp() {
+  const list = document.getElementById("next-up-list");
+  if (!list) return;
+  const perfection = checklistMode.value === "perfection";
+  let candidates = [];
+  if (perfection) {
+    // Each category's full count, rather than only its visible results.
+    candidates = perfectionRows.flatMap(({category,details,entries}) => {
+      const missing = entries.reduce((sum,e)=>sum+Math.max(0,e.max-entryProgress(e)),0);
+      const todo = entries.filter(e=>!e.row.hidden && entryProgress(e)<e.max);
+      if (!missing || !todo.length || details.hidden) return [];
+      return [{title:category.title, missing, item:todo[0].name, target:details, icon:details.querySelector("summary img")?.src, done:entries.reduce((sum,e)=>sum+entryProgress(e),0)}];
+    });
+  } else {
+    candidates = [...document.querySelectorAll(".medium-box[data-required]")].flatMap(card=>{
+      const room=card.closest(".big-box");
+      if(room.hidden || card.hidden || card.dataset.unmatched==="true") return [];
+      const done=card.querySelectorAll(".small-box.completed").length;
+      const missing=Math.max(0,Number(card.dataset.required)-done);
+      const todo=[...card.querySelectorAll(".small-box:not(.completed):not([hidden])")];
+      if(!missing || !todo.length) return [];
+      return [{title:card.dataset.bundleName,missing,done,isGold:card.closest(".big-box").id==="box6",item:todo[0].querySelector(".small-box-label")?.textContent, target:card,icon:card.querySelector(".bundle-reward-icon")?.src}];
+    });
+  }
+  // Gold bundles require money, not a collectible; recommend item goals first.
+  candidates.sort((a,b)=>Number(Boolean(a.isGold))-Number(Boolean(b.isGold)) || a.missing-b.missing || b.done-a.done);
+  list.replaceChildren();
+  if(!candidates.length) { const p=document.createElement("p");p.className="next-up-empty";p.textContent="No unfinished goals in this view.";list.append(p);return; }
+  candidates.slice(0,3).forEach(candidate=>{
+    const button=document.createElement("button");button.type="button";button.className="next-up-entry";
+    if(candidate.icon){const img=document.createElement("img");img.src=candidate.icon;img.alt="";button.append(img);}
+    const copy=document.createElement("span");const title=document.createElement("strong");title.textContent=candidate.title;
+    const remaining=document.createElement("small");remaining.textContent=candidate.missing+" remaining";
+    const hint=document.createElement("span");hint.className="next-up-hint";hint.textContent=candidate.item ? (candidate.isGold?"Save: ":"Try: ")+candidate.item : "";
+    copy.append(title,remaining,hint);button.append(copy);
+    button.addEventListener("click",()=>{
+      if(perfection) candidate.target.open=true;
+      else {const room=candidate.target.closest(".big-box");if(room.classList.contains("minimized")) room.querySelector(".minimize-button").click();}
+      candidate.target.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+      nextUpHighlight?.cancel();
+      nextUpHighlight = candidate.target.animate([
+        {outline:"3px solid #e7b75d",outlineOffset:"-3px",offset:0},
+        {outline:"3px solid #e7b75d",outlineOffset:"-3px",offset:.16},
+        {outline:"3px solid #e7b75d00",outlineOffset:"-3px",offset:1}
+      ],{duration:1800,easing:"ease-out"});
+    });
+    list.append(button);
+  });
+}
+
 function renderChecklist() {
   hideSources();
+  const mode = checklistMode.value;
+  const hard = mode === "expanded-hard";
+  const perfection = mode === "perfection";
+  const remixed = mode === "remixed";
+  document.querySelectorAll(".remix-config").forEach(node=>node.remove());
+  document.querySelectorAll(".guide-bundle-only").forEach(el => { el.hidden = perfection; });
+  document.querySelector("header").classList.remove("preview-mode");
+  const title = perfection ? "Perfection Checklist" : "Bundle Checklist";
+  document.getElementById("checklist-title").textContent = title;
+  document.title = title + " · " + checklistMode.selectedOptions[0].text;
+  document.getElementById("bundle-checklist").hidden = perfection;
+  document.getElementById("perfection-checklist").hidden = !perfection;
+  document.getElementById("bundle-settings").hidden = perfection;
+  document.querySelector(".season-filter").hidden = false;
+  document.getElementById("mode-status").hidden = !hard && !remixed;
+  document.getElementById("mode-status").textContent = remixed ? "Match the bundles and items shown in your save" : "Viewing hard mode";
+  if (perfection) { renderPerfection(); return; }
+  document.getElementById("bundle-progress").setAttribute("aria-label", "Bundles completed");
   loadProgress();
-  document.getElementById("mode-status").hidden = !hardMode.checked;
   jojaRoom.hidden = !jojaToggle.checked;
   const bundles = [craftsRoomData, pantryData, fishTankData, boilerRoomData, bulletinBoardData, vaultData].flatMap(room => room[0].bundles);
-  bundles.forEach(bundle => setupBundle(hardMode.checked ? makeHardBundle(bundle) : bundle));
-  setupBundle(makeMissingBundle(hardMode.checked));
+  if (remixed) { renderRemixed(); }
+  else if (mode === "vanilla") {
+    const colors = new Map(bundles.flatMap(bundle => bundle.items.map(item => [item.image, item.color])));
+    vanillaBundles.forEach(bundle => setupBundle({...bundle, items: bundle.items.map(item => ({...item, color: colors.get(item.image)}))}));
+  } else {
+    bundles.forEach(bundle => setupBundle(hard ? makeHardBundle(bundle) : bundle));
+    setupBundle(makeMissingBundle(hard));
+  }
   applySeasonFilter();
   updateProgress();
 }
-hardMode.addEventListener("change", () => {
-  savePreference("sve-checklist.hard-mode", hardMode.checked);
+function rememberMode() {
+  savePreference("sve-checklist.mode", checklistMode.value);
+  if (checklistMode.value.startsWith("expanded")) {
+    savePreference("sve-checklist.hard-mode", checklistMode.value === "expanded-hard");
+  }
+}
+checklistMode.addEventListener("change", () => {
+  rememberMode();
+  syncModeUrl();
   renderChecklist();
+});
+window.addEventListener("popstate", () => {
+  const mode = modeFromUrl();
+  if (mode) {
+    checklistMode.value = mode;
+    rememberMode();
+    renderChecklist();
+  }
 });
 jojaToggle.addEventListener("change", () => {
   hideSources();
@@ -759,6 +1025,8 @@ jojaToggle.addEventListener("change", () => {
   savePreference("sve-checklist.show-joja", jojaToggle.checked);
   updateProgress();
 });
+rememberMode();
+syncModeUrl(true);
 renderChecklist();
 
 // Presentation only: fit each bundle to its natural height without reordering it.
