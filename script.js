@@ -195,7 +195,8 @@ function setupBundle(bundle) {
   title.dataset.bundleColor = variant;
   const emblem = document.createElement("img");
   emblem.className = "bundle-reward-icon";
-  emblem.src = new URL("BundleIcons/" + variant + ".png", appRoot).href;
+  emblem.loading = "lazy";
+  setSpriteImage(emblem, new URL("BundleIcons/" + variant + ".png", appRoot).href);
   emblem.alt = "Bundle reward";
   emblem.tabIndex = 0;
   emblem.dataset.tooltipTitle = bundle.title + " reward";
@@ -224,7 +225,9 @@ function setupBundle(bundle) {
     button.dataset.tooltipTitle = item.name === "G" ? item.amount.toLocaleString("en-US")+"g" : item.name;
 
     const img = document.createElement("img");
-    if (item.image) img.src = item.image;
+    img.loading = "lazy";
+    img.decoding = "async";
+    if (item.image) setSpriteImage(img, item.image);
     img.alt = "";
     img.className = "small-box-img";
     const label = document.createElement("button");
@@ -772,7 +775,8 @@ document.querySelectorAll(".big-box").forEach(room => {
   const [iconPath, reward] = roomRewards[room.id];
   const icon = document.createElement("img");
   icon.className = "room-reward-icon";
-  icon.src = new URL(iconPath, appRoot).href;
+  icon.loading = "lazy";
+  setSpriteImage(icon, new URL(iconPath, appRoot).href);
   icon.alt = "Room reward";
   icon.tabIndex = 0;
   icon.dataset.tooltipTitle = header.textContent + " reward";
@@ -946,7 +950,7 @@ function updateNextUp() {
   if(!candidates.length) { const p=document.createElement("p");p.className="next-up-empty";p.textContent="No unfinished goals in this view.";list.append(p);return; }
   candidates.slice(0,3).forEach(candidate=>{
     const button=document.createElement("button");button.type="button";button.className="next-up-entry";
-    if(candidate.icon){const img=document.createElement("img");img.src=candidate.icon;img.alt="";button.append(img);}
+    if(candidate.icon){const img=document.createElement("img");setSpriteImage(img,candidate.icon);img.alt="";button.append(img);}
     const copy=document.createElement("span");const title=document.createElement("strong");title.textContent=candidate.title;
     const remaining=document.createElement("small");remaining.textContent=candidate.missing+" remaining";
     const hint=document.createElement("span");hint.className="next-up-hint";hint.textContent=candidate.item ? (candidate.isGold?"Save: ":"Try: ")+candidate.item : "";

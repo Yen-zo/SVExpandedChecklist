@@ -15,6 +15,7 @@ A fan-made checklist by **Yenzo Studios** for Stardew Valley and Stardew Valley 
 - **Item details:** Hover item, bundle, or room icons for sourcing and reward information. Click an icon to open its relevant wiki page. Completed items use colors matching their sprites.
 - **Settings:** Switch between list and compressed tile views. Toggle light or dark mode with the button in the top right.
 - **Next Up:** Jump to the closest unfinished bundles or Perfection categories; the target briefly highlights.
+- **Faster loading:** Lazy-loaded images and shared sprite sheets reduce downloads while browsing.
 - **Saved progress:** Each mode remembers progress independently. Settings supports copying, importing, and deleting individual or all checklist backups, with a preview and confirmation.
 
 ## Checklist modes
@@ -22,10 +23,10 @@ A fan-made checklist by **Yenzo Studios** for Stardew Valley and Stardew Valley 
 Use the Checklist mode selector to switch between five independent modes:
 
 - [Vanilla Community Center](https://yen-zo.github.io/SVExpandedChecklist/Vanilla-Checklist/)
+- [Vanilla Remixed bundles](https://yen-zo.github.io/SVExpandedChecklist/Remixed-Checklist/)
+- [Vanilla Perfection](https://yen-zo.github.io/SVExpandedChecklist/Vanilla-Perfection/)
 - [Stardew Valley Expanded](https://yen-zo.github.io/SVExpandedChecklist/Expanded-Checklist/)
 - [Expanded hard mode](https://yen-zo.github.io/SVExpandedChecklist/Expanded-Hard-Checklist/)
-- [Vanilla Perfection](https://yen-zo.github.io/SVExpandedChecklist/Vanilla-Perfection/)
-- [Vanilla Remixed bundles](https://yen-zo.github.io/SVExpandedChecklist/Remixed-Checklist/)
 
 In bundle modes, Settings can show the optional Missing Bundle. Gold and silver stars indicate required quality. Remixed mode lets you match the bundles and item rolls from your own save.
 

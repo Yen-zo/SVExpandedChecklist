@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 - Loading improvements
+
+- Load off-screen checklist images only when needed.
+- Combine 550 item icons into three compact lossless sprite sheets, with original image fallback.
+- Add icons to the mode selector and group vanilla modes together.
+- Refresh screenshots.
+
 ## 2026-12-29 - V2
 
 - Added vanilla Community Center, vanilla Perfection, and remixed bundle checklists, each with independent progress and shareable URLs.

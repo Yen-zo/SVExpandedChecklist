@@ -137,7 +137,7 @@ function renderRemixedSlot(room,index) {
  }
  if(!selected) {
    const title=card.querySelector(".medium-title");title.dataset.bundleColor=variant.color;
-   const icon=document.createElement("img");icon.className="bundle-reward-icon";icon.src="BundleIcons/"+variant.color+".png";icon.alt="Bundle reward";icon.dataset.tooltipTitle=variant.name+" reward";icon.dataset.wikiSource="Stardew Valley Wiki / installed Remixed data";icon.setAttribute("aria-description",variant.reward);
+   const icon=document.createElement("img");icon.className="bundle-reward-icon";icon.loading="lazy";setSpriteImage(icon,"BundleIcons/"+variant.color+".png");icon.alt="Bundle reward";icon.dataset.tooltipTitle=variant.name+" reward";icon.dataset.wikiSource="Stardew Valley Wiki / installed Remixed data";icon.setAttribute("aria-description",variant.reward);
    title.replaceChildren(wikiIcon(icon,remixedWikiAnchor(variant),variant.name+" reward"),document.createTextNode(variant.name+" — match items"));
    card.append(cfg);return;
  }

@@ -1,5 +1,5 @@
 // Versioned, local-only checklist backups. Import never evaluates pasted code.
-const backupModes = ["vanilla","remixed","expanded","expanded-hard","perfection"];
+const backupModes = ["vanilla","remixed","perfection","expanded","expanded-hard"];
 const backupLabels = {
   vanilla:"Vanilla", remixed:"Vanilla (Remixed)", expanded:"Expanded",
   "expanded-hard":"Expanded (Hard)", perfection:"Vanilla Perfection"

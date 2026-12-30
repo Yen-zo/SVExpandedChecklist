@@ -651,9 +651,11 @@ function renderPerfection() {
       count.className = "perfection-count";
       const emblem = document.createElement("img");
       emblem.alt = "";
-      emblem.src = new URL(perfectionHeaderIcons[category.title], perfectionAssetRoot).href;
+      emblem.loading = "lazy";
+
       emblem.width = emblem.height = 32;
       emblem.style.cssText = "flex: none; object-fit: contain; image-rendering: pixelated";
+      setSpriteImage(emblem, new URL(perfectionHeaderIcons[category.title], perfectionAssetRoot).href);
       emblem.dataset.tooltipTitle = category.title;
       emblem.dataset.wikiSource = "Stardew Valley Wiki";
       emblem.setAttribute("aria-description", "View the wiki guide for this perfection category.");
@@ -676,10 +678,13 @@ function renderPerfection() {
         if (typeof sprite === "string") {
           const icon = document.createElement("img");
           icon.className = "perfection-sprite";
+          icon.loading = "lazy";
+          icon.decoding = "async";
           icon.alt = "";
           icon.width = icon.height = 28;
-          icon.src = new URL(sprite, perfectionAssetRoot).href;
+
           icon.style.cssText = "image-rendering: pixelated; flex: none; object-fit: contain";
+          setSpriteImage(icon, new URL(sprite, perfectionAssetRoot).href);
           text.style.cssText = "display: flex; align-items: center; gap: 8px";
           text.prepend(wikiIcon(icon,perfectionWikiUrl(category,name),name));
         }

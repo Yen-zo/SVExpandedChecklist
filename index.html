@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bundle Checklist &middot; Stardew Valley Expanded</title>
   <link rel="icon" type="image/png" href="Spring_Crops/Parsnip.png">
-  <link rel="stylesheet" href="style.css?v=data-transfer-20261229">
+  <link rel="stylesheet" href="style.css?v=mode-icons-20261229">
   <script>
     if (location.hostname === "yen-zo.github.io" && location.pathname.startsWith("/SVExpandedChecklist/")) {
       const analytics = document.createElement("script");
@@ -89,7 +89,7 @@
         <progress id="bundle-progress" value="0" max="30" aria-label="Bundles completed"></progress>
         <p id="mode-status" hidden>Viewing hard mode</p>
       </div>
-      <img class="journal-art" src="community-center-header.jpg" alt="" width="1800" height="900">
+      <img class="journal-art" fetchpriority="high" src="community-center-header.jpg" alt="" width="1800" height="900">
     </div>
     <div class="season-filter" role="group" aria-label="Filter by season">
       <span>Filter by season</span>
@@ -103,16 +103,16 @@
 
   <aside class="guide-anchor" aria-label="Checklist tools">
     <section class="mode-panel">
-        <label class="mode-picker" for="checklist-mode">
-          <span>Checklist mode</span>
-          <select id="checklist-mode">
-            <option value="vanilla">Stardew Valley (Vanilla)</option>
-            <option value="remixed">Vanilla (Remixed)</option>
-            <option value="expanded" selected>Stardew Valley Expanded</option>
-            <option value="expanded-hard">Expanded (Hard)</option>
-            <option value="perfection">Vanilla Perfection</option>
+        <div class="mode-picker">
+          <span id="checklist-mode-label">Checklist mode</span>
+          <select id="checklist-mode" aria-labelledby="checklist-mode-label">
+            <option value="vanilla" data-icon="Spring_Crops/Parsnip.png">Stardew Valley (Vanilla)</option>
+            <option value="remixed" data-icon="ModeIcons/dice.svg">Vanilla (Remixed)</option>
+            <option value="perfection" data-icon="ModeIcons/star.svg">Vanilla Perfection</option>
+            <option value="expanded" data-icon="ModeIcons/forest-spirit.svg" selected>Stardew Valley Expanded</option>
+            <option value="expanded-hard" data-icon="BundleIcons/red.png">Expanded (Hard)</option>
           </select>
-        </label>
+        </div>
     </section>
     <section class="quick-guide" aria-labelledby="guide-title">
       <h2 id="guide-title">Quick Guide</h2>
@@ -248,10 +248,12 @@
   <script src="remixed-data.js?v=20261229" defer></script>
   <script src="perfection-data.js" defer></script>
   <script src="perfection-info.js" defer></script>
-  <script src="perfection.js?v=remixed-verified-20261229" defer></script>
-  <script src="remixed.js?v=20261229" defer></script>
-  <script src="script.js?v=next-up-highlight-20261229" defer></script>
+  <script src="sprite-atlas.js?v=1" defer></script>
+  <script src="perfection.js?v=sprite-atlas-20261230" defer></script>
+  <script src="remixed.js?v=sprite-atlas-20261230" defer></script>
+  <script src="script.js?v=sprite-atlas-20261230" defer></script>
 
-  <script src="checklist-backup.js?v=20261229" defer></script>
+  <script src="checklist-backup.js?v=mode-icons-20261229" defer></script>
+  <script src="mode-picker.js?v=20261229" defer></script>
 </body>
 </html>
