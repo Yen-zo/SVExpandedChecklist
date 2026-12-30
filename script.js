@@ -931,7 +931,8 @@ function updateNextUp() {
       const missing = entries.reduce((sum,e)=>sum+Math.max(0,e.max-entryProgress(e)),0);
       const todo = entries.filter(e=>!e.row.hidden && entryProgress(e)<e.max);
       if (!missing || !todo.length || details.hidden) return [];
-      return [{title:category.title, missing, item:todo[0].name, target:details, icon:details.querySelector("summary img")?.src, done:entries.reduce((sum,e)=>sum+entryProgress(e),0)}];
+      const emblem = details.querySelector("summary img");
+      return [{title:category.title, missing, item:todo[0].name, target:details, icon:emblem?.dataset.spriteSource || emblem?.src, done:entries.reduce((sum,e)=>sum+entryProgress(e),0)}];
     });
   } else {
     candidates = [...document.querySelectorAll(".medium-box[data-required]")].flatMap(card=>{
@@ -941,7 +942,8 @@ function updateNextUp() {
       const missing=Math.max(0,Number(card.dataset.required)-done);
       const todo=[...card.querySelectorAll(".small-box:not(.completed):not([hidden])")];
       if(!missing || !todo.length) return [];
-      return [{title:card.dataset.bundleName,missing,done,isGold:card.closest(".big-box").id==="box6",item:todo[0].querySelector(".small-box-label")?.textContent, target:card,icon:card.querySelector(".bundle-reward-icon")?.src}];
+      const emblem = card.querySelector(".bundle-reward-icon");
+      return [{title:card.dataset.bundleName,missing,done,isGold:card.closest(".big-box").id==="box6",item:todo[0].querySelector(".small-box-label")?.textContent, target:card,icon:emblem?.dataset.spriteSource || emblem?.src}];
     });
   }
   // Gold bundles require money, not a collectible; recommend item goals first.

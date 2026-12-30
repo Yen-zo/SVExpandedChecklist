@@ -21,6 +21,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
    await p.evaluate(()=>scrollTo(0,0));
    await p.waitForFunction(()=>[...document.images].filter(im=>{const r=im.getBoundingClientRect();return r.width&&r.height&&r.top<innerHeight&&r.bottom>0&&r.left<innerWidth&&r.right>0}).every(im=>im.complete&&im.naturalWidth>0&&(!im.dataset.spriteSource||(im.style.backgroundImage&&[...spriteAtlasLoads.values()].every(x=>x.status!=='loading')))),null,{timeout:10000});
    assert.ok(await imgs.evaluateAll(rows=>rows.some(im=>!!im.dataset.spriteSource)));
+   const next=p.locator('.next-up-entry img');assert.ok(await next.count()>0);assert.ok(await next.evaluateAll(rows=>rows.every(im=>im.dataset.spriteSource ? !!im.style.backgroundImage : !im.src.startsWith('data:'))));
    assert.ok(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/SpriteAtlas/'))));
    console.log('PASS '+route+' sprite sheets, lazy icons, wiki links and visible images intact.');
   }finally{await ctx.close()}
