@@ -1,4 +1,4 @@
-# Stardew Valley Checklist
+# Stardew Valley Modded Checklist
 
 [Open the checklist](https://yen-zo.github.io/SVExpandedChecklist/) · [Changelog](CHANGELOG.md)
 
